@@ -6,4 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 @AllArgsConstructor
 public class SpringFxLocalizationLoader {
+
+
+
 }

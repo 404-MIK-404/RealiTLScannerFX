@@ -16,10 +16,14 @@ public class RealiTLScannerApplication extends Application {
 
     private ConfigurableApplicationContext applicationContext;
 
+
     @Override
     public void start(Stage stage) throws Exception {
         applicationContext = SpringApplication.run(RealiTLScannerApplication.class);
         SpringFxLoader loader = applicationContext.getBean(SpringFxLoader.class);
+
+
+
         FXMLLoader fxmlLoader = new FXMLLoader(RealiTLScannerApplication.class.getResource("hello-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         stage.setScene(scene);
@@ -30,6 +34,7 @@ public class RealiTLScannerApplication extends Application {
 
     @Override
     public void stop() throws Exception {
+        applicationContext.close();
         super.stop();
     }
 

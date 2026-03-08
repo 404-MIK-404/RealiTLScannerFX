@@ -6,13 +6,15 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ViewEnum {
+public enum View {
 
 
-    HOME("/hello-view.fxml","Hello");
+    HOME("/hello-view.fxml","Hello", "hello-view.css");
 
-    private String fxmlView;
+    private String fxmlPath;
 
     private String title;
+
+    private String cssPath;
 
 }

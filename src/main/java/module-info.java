@@ -29,8 +29,7 @@ module com.mik.scanner.reality.tls.fx {
     //opens com.mik.scanner.reality.tls.fx.service to spring.boot, spring.beans, spring.core;
 
     opens com.mik.scanner.reality.tls.fx.loader to javafx.fxml, spring.boot, spring.aop, spring.context, spring.beans, spring.core;
-
-    //opens com.mik.scanner.reality.tls.fx.model.internal to com.fasterxml.jackson.databind, spring.boot, spring.beans, spring.core;
+    opens com.mik.scanner.reality.tls.fx.model.internal to com.fasterxml.jackson.databind, javafx.fxml, spring.aop, spring.beans, spring.core, spring.boot;
 
     exports com.mik.scanner.reality.tls.fx;
     exports com.mik.scanner.reality.tls.fx.controller;
