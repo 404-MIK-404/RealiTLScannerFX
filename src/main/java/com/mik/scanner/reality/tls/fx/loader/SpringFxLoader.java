@@ -1,50 +1,91 @@
 package com.mik.scanner.reality.tls.fx.loader;
 
 
+import com.mik.scanner.reality.tls.fx.aspect.annotation.LoggingAroundTracking;
+import com.mik.scanner.reality.tls.fx.factory.SceneFxFactory;
 import com.mik.scanner.reality.tls.fx.model.enums.View;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
+import com.mik.scanner.reality.tls.fx.register.SceneFxRegistry;
+import com.mik.scanner.reality.tls.fx.service.SessionService;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import lombok.AllArgsConstructor;
-import org.springframework.context.ApplicationContext;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.net.URL;
+
 
 @Component
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class SpringFxLoader {
 
+    private final SceneFxFactory sceneFxFactory;
 
-    private final SpringFxLocalizationLoader springFxLocalizationLoader;
+    private final SceneFxRegistry sceneFxRegistry;
 
-    private final SpringFxStyleLoader springFxStyleLoader;
+    private final SessionService sessionService;
 
-    private final ApplicationContext context;
-
-    public void loadScene(Stage stage, View view) {
-
+    public void loadStage(Stage stage, final View view) {
+        Scene scene = createScene(view);
+        createStage(stage,scene,view);
     }
 
+    public void loadStage(final View view) {
+        Scene scene = createScene(view);
+        createStage(null,scene,view);
+    }
 
-    private Stage createStage(Stage stage,Scene scene,View view) {
-        if (stage == null) {
-            stage = new Stage();
+    @LoggingAroundTracking
+    private Scene createScene(final View view) {
+        try {
+            return sceneFxFactory.createScene(sessionService.getSession(),view);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
         }
+    }
+
+    private void createStage(Stage stage,Scene scene,View view) {
+        if (stage == null) stage = new Stage();
         stage.setScene(scene);
         stage.setTitle(view.getTitle());
+        onEventStageClosed(stage,view);
+        addStageToRegistry(stage,view);
         stage.show();
-        return stage;
     }
 
-    private Scene createScene(View view) throws IOException {
-        URL urlFxmlPath = getClass().getResource(view.getFxmlPath());
-        FXMLLoader fxmlLoader = new FXMLLoader(urlFxmlPath);
-        fxmlLoader.setControllerFactory(context::getBean);
-        Parent root = fxmlLoader.load();
-        return new Scene(root);
+
+    private void addStageToRegistry(Stage stage,View view) {
+        if (!sceneFxRegistry.isContainsKey(view)) {
+            sceneFxRegistry.addStage(stage, view);
+        }
+    }
+
+
+    private void onEventStageClosed(Stage stage,View view) {
+        stage.setOnHidden(event -> {
+            sceneFxRegistry.deleteStageByView(view);
+        });
+    }
+
+    private void onTitleChangeLocalization(Stage stage, View view) {
+        /*
+        stage.titleProperty().bind(
+                Bindings.createStringBinding(
+                        () -> i18nService.get(view.getTitle()),
+                        i18nService.bundleProperty()
+                )
+        );
+
+         */
+    }
+
+    private void addIconStage(Stage stage,View view) {
+        /*
+        String pathIcon = view.getIconPath();
+        if (pathIcon != null && !pathIcon.isEmpty()) {
+            stage.getIcons().add(iconService.get(pathIcon));
+        }
+
+         */
     }
 
 }

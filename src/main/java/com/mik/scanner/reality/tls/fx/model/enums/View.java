@@ -8,13 +8,29 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum View {
 
+    HOME(
+            "/views/home-view/home-view.fxml",
+            "Home"
+    ),
 
-    HOME("/hello-view.fxml","Hello", "hello-view.css");
+    SETTINGS(
+            "/views/setting-view/setting-view.fxml",
+            "Settings"
+    ),
+
+    ABOUT(
+            "/views/about-view/about-view.fxml",
+            "About"
+    ),
+
+    FILTERS(
+            "/views/filters-view/filters-view.fxml",
+            "Filters"
+    );
 
     private String fxmlPath;
 
     private String title;
 
-    private String cssPath;
 
 }
