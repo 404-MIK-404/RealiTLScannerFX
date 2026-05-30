@@ -3,6 +3,7 @@ package com.mik.scanner.reality.tls.fx.viewmodel;
 
 import com.mik.scanner.reality.tls.fx.service.SettingService;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.DoubleProperty;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;

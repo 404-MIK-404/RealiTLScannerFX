@@ -3,26 +3,35 @@ package com.mik.scanner.reality.tls.fx.view.controller;
 
 import com.jfoenix.controls.JFXToggleButton;
 import com.mik.scanner.reality.tls.fx.annotation.FieldValidation;
+import com.mik.scanner.reality.tls.fx.events.ChangeTextSizeEvent;
 import com.mik.scanner.reality.tls.fx.loader.SpringFxLoader;
 import com.mik.scanner.reality.tls.fx.model.enums.View;
 import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerSettingModel;
-import com.mik.scanner.reality.tls.fx.util.DirectoryChooserUtil;
+import com.mik.scanner.reality.tls.fx.service.I18nService;
+import com.mik.scanner.reality.tls.fx.util.AlterUtils;
+import com.mik.scanner.reality.tls.fx.util.DirectoryChooserUtils;
 import com.mik.scanner.reality.tls.fx.validation.BeanValidation;
 import com.mik.scanner.reality.tls.fx.viewmodel.HomeViewModel;
 import javafx.application.HostServices;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.util.converter.IntegerStringConverter;
 import lombok.RequiredArgsConstructor;
 import org.controlsfx.validation.ValidationSupport;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 @Component
@@ -31,6 +40,8 @@ import java.util.ResourceBundle;
 public class HomeController implements Initializable {
 
     private final HostServices hostServices;
+
+    private final I18nService i18nService;
 
     @FXML
     private CheckBox settingVerboseCheckBox;
@@ -74,6 +85,9 @@ public class HomeController implements Initializable {
     @FXML
     private JFXToggleButton themeToggleButton;
 
+    @FXML
+    private HBox toolbarHBox;
+
     private final BeanValidation<RealityScannerSettingModel> beanValidation = new BeanValidation<>(this);
 
     private final ValidationSupport validationSupport = new ValidationSupport();
@@ -92,7 +106,7 @@ public class HomeController implements Initializable {
     @FXML
     protected void onClickPathDirectoryOutFile() {
         Stage stage = (Stage) outputDirectoryPathTextField.getScene().getWindow();
-        String path = DirectoryChooserUtil.buildDirectoryChooser(stage, "Поиск папки")
+        String path = DirectoryChooserUtils.buildDirectoryChooser(stage, "Поиск папки")
                 .orElseThrow(RuntimeException::new);
         outputDirectoryPathTextField.setText(path);
     }
@@ -112,8 +126,7 @@ public class HomeController implements Initializable {
         scanButton.setDisable(true);
         stopScanButton.setDisable(false);
         enterPanelVBox.setDisable(true);
-        settingVerboseCheckBox.setDisable(true);
-        settingDefaultPortCheckBox.setDisable(true);
+        toolbarHBox.setDisable(true);
     }
 
     @FXML
@@ -121,27 +134,23 @@ public class HomeController implements Initializable {
         scanButton.setDisable(false);
         stopScanButton.setDisable(true);
         enterPanelVBox.setDisable(false);
-        settingVerboseCheckBox.setDisable(false);
-        settingDefaultPortCheckBox.setDisable(false);
+        toolbarHBox.setDisable(false);
     }
 
     @FXML
     protected void onClickCloseApplication() {
-        /*
         Stage stage = (Stage) enterPanelVBox.getScene().getWindow();
         Optional<ButtonType> result = AlterUtils.buildAlter(Alert.AlertType.CONFIRMATION,
                 i18nService.get("alter.exit.header-text"),
                 i18nService.get("alter.exit.header-text"),
-                new ButtonType(i18nService.get("alter.exit.button.name.yes"), ButtonBar.ButtonData.YES),
-                new ButtonType(i18nService.get("alter.exit.button.name.no"), ButtonBar.ButtonData.NO));
+                i18nService.button("alter.exit.button.name.yes",ButtonBar.ButtonData.YES),
+                i18nService.button("alter.exit.button.name.no", ButtonBar.ButtonData.NO)
+        );
         result.ifPresent(resultRes -> {
-            if (resultRes.getButtonData() == ButtonBar.ButtonData.YES) {
-                stage.close();
-                stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
-            }
+            if (resultRes.getButtonData() != ButtonBar.ButtonData.YES) return;
+            stage.close();
+            stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
         });
-
-         */
     }
 
     @Override
@@ -154,6 +163,7 @@ public class HomeController implements Initializable {
     private void onEventOnChangeCheckBox() {
 
         RealityScannerSettingModel model = new RealityScannerSettingModel();
+
         validationSupport.registerValidator(
                 scannerAddressTextField,
                 false,
@@ -175,7 +185,7 @@ public class HomeController implements Initializable {
                 (control, value) -> beanValidation.validate(model, control)
         );
 
-
+/*
         this.settingVerboseCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
             model.setUseVerbose(newValue);
             validationSupport.revalidate();
@@ -241,6 +251,7 @@ public class HomeController implements Initializable {
             }
             return change;
         }));
+         */
         scannerAddressTextField.focusedProperty().addListener((obs, oldVal, newVal) -> {
             String value = scannerAddressTextField.getText();
             model.setIP(value);

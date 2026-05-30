@@ -32,20 +32,14 @@ public class SpringFxStyleLoader {
     public void init() {
         settingService.getDarkMode().addListener((value, oldValue, newValue) -> {
             if (oldValue.equals(newValue)) return;
-            Map<View, Stage> stages = sceneFxRegistry.getStageMap();
-            boolean darkMode = newValue;
-            onStageDarkThemeChanged(stages, darkMode);
+            Map<View,Stage> stages = sceneFxRegistry.getStageMap();
+            onStageDarkThemeChanged(stages, newValue);
         });
         settingService.getTextSize().addListener((value, oldValue, newValue) -> {
-            System.out.println("Setting SPRING FX STYLE LOADER Text Size: " + newValue);
             if (oldValue.equals(newValue)) return;
             Map<View, Stage> stages = sceneFxRegistry.getStageMap();
             Integer textSize = newValue.intValue();
-            stages.forEach( (view, stage) -> {
-                System.out.println(view.getTitle());
-                Scene scene = stage.getScene();
-                scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
-            });
+            applyTextSizeStages(stages, textSize);
         });
     }
 
@@ -65,9 +59,13 @@ public class SpringFxStyleLoader {
     }
 
 
-    private void applyTextSize(Scene scene, Integer textSize) {
+    private void applyTextSize(Scene scene, int textSize) {
         if (scene == null || scene.getRoot() == null) return;
-        scene.getRoot().setStyle("-fx-custom-font-size: " + textSize + "pt;");
+        scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
+    }
+
+    private void applyTextSizeStages(Map<View,Stage> stages, Integer textSize) {
+        stages.forEach((view, stage) -> applyTextSize(stage.getScene(), textSize));
     }
 
 
@@ -80,13 +78,12 @@ public class SpringFxStyleLoader {
 
 
     private void applyThemeToScene(Scene scene,boolean dark) {
-        if (dark) {
-            URL urlDarkThemeCss = getClass().getResource(DARK_THEME_CSS);
-            String pathStyle = Objects.requireNonNull(urlDarkThemeCss).toExternalForm();
-            scene.getStylesheets().add(pathStyle);
-        } else {
-            scene.getStylesheets().removeIf(style -> style.contains(DARK_THEME_CSS));
-        }
+        String theme = dark ? DARK_THEME_CSS : DEFAULT_THEME_CSS;
+        String needDeleteTheme = dark ? DEFAULT_THEME_CSS : DARK_THEME_CSS;
+        URL urlDarkThemeCss = getClass().getResource(theme);
+        String pathStyle = Objects.requireNonNull(urlDarkThemeCss).toExternalForm();
+        scene.getStylesheets().add(pathStyle);
+        scene.getStylesheets().removeIf(style -> style.contains(needDeleteTheme));
     }
 
 

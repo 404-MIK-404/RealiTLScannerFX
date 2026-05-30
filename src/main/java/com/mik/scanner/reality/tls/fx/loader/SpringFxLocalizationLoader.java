@@ -37,9 +37,9 @@ public class SpringFxLocalizationLoader {
     @PostConstruct
     public void init() {
         settingService.getLanguage().addListener((observable, oldValue, newValue) -> {
-            System.out.println("FROM SPRING FX LOCALIZATION LOADER: " + resourceBundleProperty.get());
-            //Locale locale = new Locale(newValue);
-            //setLocale(locale);
+            if (oldValue.equals(newValue)) return;
+            Locale language = Objects.isNull(newValue) ? null : new Locale(newValue);
+            setLocale(language);
         });
     }
 
@@ -84,14 +84,6 @@ public class SpringFxLocalizationLoader {
         ResourceBundle bundle = resourceBundleProperty.get();
         return bundle.getString(key);
     }
-
-    /*
-    @EventListener(OnChangeLanguageEvent.class)
-    public void onLanguageChanged(OnChangeLanguageEvent event) {
-        setLocale(event.getLocale());
-    }
-
-     */
 
     private void processLocalizationBindingElement(Node node) {
         Object key = node.getUserData();

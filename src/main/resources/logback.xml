@@ -12,7 +12,7 @@
 
 
     <property name="LOG_DIR" value="${APPDATA:-${user.home}/.config}/mik/realitlscannerfx/logs"/>
-    <timestamp key="START_TIME" datePattern="yyyy-MM-dd_HH-mm"/>
+    <timestamp key="START_TIME" datePattern="yyyy-MM-dd"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>

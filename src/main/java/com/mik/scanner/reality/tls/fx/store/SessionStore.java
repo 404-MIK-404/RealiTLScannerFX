@@ -2,6 +2,7 @@ package com.mik.scanner.reality.tls.fx.store;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mik.scanner.reality.tls.fx.aspect.annotation.LoggingAfterThrowingTracking;
 import com.mik.scanner.reality.tls.fx.config.AppPathConfig;
 import com.mik.scanner.reality.tls.fx.session.UserSession;
 import lombok.AllArgsConstructor;
@@ -18,16 +19,25 @@ public class SessionStore {
 
     private final File FILE_SAVE_JSON = new File(AppPathConfig.APP_PATH, "settings.json");
 
+    @LoggingAfterThrowingTracking
     public void saveSession(final UserSession session) throws IOException {
         objectMapper.writerWithDefaultPrettyPrinter().writeValue(FILE_SAVE_JSON,session);
     }
 
-    public UserSession loadSession() throws IOException {
-        UserSession session;
+    @LoggingAfterThrowingTracking
+    public UserSession loadSession() {
         if (!FILE_SAVE_JSON.getParentFile().exists()) {
             FILE_SAVE_JSON.getParentFile().mkdirs();
         }
+        try {
+            return onLoadSettingFile();
+        } catch (IOException ex) {
+            return new UserSession();
+        }
+    }
 
+    private UserSession onLoadSettingFile() throws IOException {
+        UserSession session = null;
         if (FILE_SAVE_JSON.exists() && FILE_SAVE_JSON.length() > 0) {
             session = objectMapper.readValue(FILE_SAVE_JSON, UserSession.class);
             if (session == null) {

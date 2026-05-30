@@ -7,9 +7,9 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.util.Optional;
 
-public final class DirectoryChooserUtil {
+public final class DirectoryChooserUtils {
 
-    private DirectoryChooserUtil() {}
+    private DirectoryChooserUtils() {}
 
     public static Optional<String> buildDirectoryChooser(final Stage stage, String title) {
         DirectoryChooser directoryChooser = new DirectoryChooser();

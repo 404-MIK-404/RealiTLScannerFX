@@ -37,7 +37,7 @@ public class SpringFxLoader {
     @LoggingAroundTracking
     private Scene createScene(final View view) {
         try {
-            return sceneFxFactory.createScene(sessionService.getSession(),view);
+            return sceneFxFactory.createScene(sessionService.session,view);
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }

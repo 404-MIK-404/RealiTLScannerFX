@@ -7,13 +7,15 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
 
-public final class FileChooserUtil {
-
-    public static final FileChooser.ExtensionFilter EXE_FILTER = new FileChooser.ExtensionFilter("Exe file", "*.exe");
+public final class FileChooserUtils {
 
     public static final FileChooser.ExtensionFilter CSV_FILTER = new FileChooser.ExtensionFilter("CSV file", "*.csv");
 
-    private FileChooserUtil() {}
+    public static final FileChooser.ExtensionFilter JSON_FILTER = new FileChooser.ExtensionFilter("JSON file", "*.json");
+
+    public static final FileChooser.ExtensionFilter EXE_FILTER = new FileChooser.ExtensionFilter("Exe file", "*.exe");
+
+    private FileChooserUtils() {}
 
     public static Optional<Path> buildFileChooser(final Stage stage, String title, FileChooser.ExtensionFilter ...filters) {
         FileChooser fileChooser = new FileChooser();

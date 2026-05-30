@@ -2,9 +2,11 @@ package com.mik.scanner.reality.tls.fx.view.controller;
 
 
 import com.jfoenix.controls.JFXToggleButton;
+import com.mik.scanner.reality.tls.fx.service.I18nService;
+import com.mik.scanner.reality.tls.fx.util.FileChooserUtils;
 import com.mik.scanner.reality.tls.fx.view.component.ChoiceBoxLanguageStringConverter;
 import com.mik.scanner.reality.tls.fx.viewmodel.SettingViewModel;
-import javafx.application.HostServices;
+import javafx.application.HostServices;;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 @Component
@@ -24,17 +27,14 @@ import java.util.ResourceBundle;
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class SettingController implements Initializable {
 
+    private final SettingViewModel settingViewModel;
 
     private final HostServices hostServices;
 
+    private final I18nService i18nService;
+
     @FXML
     private ChoiceBox<String> choiceBoxLanguages;
-
-    @FXML
-    private Slider sliderTextSize;
-
-    @FXML
-    private TextField textFieldPathTool;
 
     @FXML
     private JFXToggleButton themeToggleButton;
@@ -42,19 +42,39 @@ public class SettingController implements Initializable {
     @FXML
     private Hyperlink linkRealiTLScanner;
 
-    private final SettingViewModel settingViewModel;
+    @FXML
+    private TextField textFieldPathTool;
+
+    @FXML
+    private Slider sliderTextSize;
 
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         choiceBoxLanguages.setConverter(new ChoiceBoxLanguageStringConverter());
-        initElement();
+        initValueFromSession();
+        initEventsElements();
+        initDefaultValues();
     }
 
 
     @FXML
     protected void onClickFindFileTool() {
-        System.out.println("onClickFindFileTool");
+        Stage stage = (Stage) themeToggleButton.getScene().getWindow();
+        FileChooserUtils.buildFileChooser(stage,
+                "TESTING !",
+                FileChooserUtils.EXE_FILTER
+        ).ifPresent(path -> {
+            try {
+                boolean res = settingViewModel.isToolScanner(path.toString(),
+                        List.of("github.com/xtls/RealiTLScanner", "xtls")
+                );
+                if (!res) return;
+                textFieldPathTool.setText(path.toString());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @FXML
@@ -73,12 +93,6 @@ public class SettingController implements Initializable {
     @FXML
     protected void onClickOpenLogs() throws IOException {
         settingViewModel.openLogs();
-    }
-
-    private void initElement() {
-        initValueFromSession();
-        initEventsElements();
-        initDefaultValues();
     }
 
     private void initValueFromSession() {
@@ -108,9 +122,7 @@ public class SettingController implements Initializable {
 
     private void initDefaultValues() {
         sliderTextSize.setMin(10);
-        sliderTextSize.setMax(20);
+        sliderTextSize.setMax(18);
         choiceBoxLanguages.setItems(FXCollections.observableArrayList("eng", "ru"));
     }
-
-
 }
