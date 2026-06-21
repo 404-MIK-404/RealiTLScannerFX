@@ -1,0 +1,46 @@
+
+.menu-toggle-like-menubar {
+    -fx-pref-height: 24px;
+    -fx-min-height: 24px;
+    -fx-max-height: 24px;
+
+    -fx-padding: 0 5 0 5;
+    -fx-font-size: 13px;
+
+    -jfx-toggle-color: #00bfa5;
+    -jfx-untoggle-color: #5c6370;
+
+    -fx-background-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+
+}
+
+.menu-toggle-like-menubar .jfx-toggle-node:focused {
+    -fx-background-color: transparent;
+}
+
+.menu-toggle-like-menubar:hover {
+    -fx-background-color: transparent;
+}
+
+.menu-toggle-like-menubar:pressed {
+    -fx-background-color: transparent;
+}
+
+.menu-toggle-like-menubar:focused {
+    -fx-background-color: transparent;
+}
+
+.menu-toggle-like-menubar .jfx-rippler {
+    -jfx-rippler-fill: transparent;
+}
+
+.menu-toggle-like-menubar:selected {
+    -fx-background-color: transparent;
+}
+
+.error {
+    -fx-border-color: red;
+    -fx-border-width: 2px;
+}

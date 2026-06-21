@@ -1,0 +1,4 @@
+app:
+    setting:
+        languages: ['eng','ru']
+        tool-scanner-path: ''
