@@ -2,32 +2,36 @@ package com.mik.scanner.reality.tls.fx.view.controller;
 
 
 import com.jfoenix.controls.JFXToggleButton;
-import com.mik.scanner.reality.tls.fx.annotation.FieldValidation;
-import com.mik.scanner.reality.tls.fx.events.ChangeTextSizeEvent;
 import com.mik.scanner.reality.tls.fx.loader.SpringFxLoader;
 import com.mik.scanner.reality.tls.fx.model.enums.View;
-import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerSettingModel;
+import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerModel;
 import com.mik.scanner.reality.tls.fx.service.I18nService;
+import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import com.mik.scanner.reality.tls.fx.util.AlterUtils;
 import com.mik.scanner.reality.tls.fx.util.DirectoryChooserUtils;
-import com.mik.scanner.reality.tls.fx.validation.BeanValidation;
+import com.mik.scanner.reality.tls.fx.util.FileChooserUtils;
+import com.mik.scanner.reality.tls.fx.util.TextFormatterUtils;
 import com.mik.scanner.reality.tls.fx.viewmodel.HomeViewModel;
 import javafx.application.HostServices;
-import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
-import javafx.util.converter.IntegerStringConverter;
 import lombok.RequiredArgsConstructor;
-import org.controlsfx.validation.ValidationSupport;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
@@ -44,33 +48,40 @@ public class HomeController implements Initializable {
     private final I18nService i18nService;
 
     @FXML
+    private TableView<RealityScannerModel> tableViewScanner;
+
+    @FXML
     private CheckBox settingVerboseCheckBox;
 
     @FXML
     private CheckBox settingDefaultPortCheckBox;
 
     @FXML
-    @FieldValidation(field = "IP")
     private TextField scannerAddressTextField;
 
     @FXML
-    @FieldValidation(field = "port")
-    private TextField portTextField;
+    private Label portLabel;
 
     @FXML
-    @FieldValidation(field = "timeout")
+    private TextField portTextField;
+
+
+    @FXML
+    private Label timeoutLabel;
+
+    @FXML
     private TextField timeoutTextField;
 
     @FXML
-    @FieldValidation(field = "thread")
+    private Label countThreadLabel;
+
+    @FXML
     private TextField countThreadTextField;
 
     @FXML
-    @FieldValidation(field = "URL")
     private TextField scannerUrlTextField;
 
     @FXML
-    @FieldValidation(field = "pathDirectoryOut")
     private TextField outputDirectoryPathTextField;
 
     @FXML
@@ -83,18 +94,19 @@ public class HomeController implements Initializable {
     private Button stopScanButton;
 
     @FXML
+    private Button exportToCsvButton;
+
+    @FXML
     private JFXToggleButton themeToggleButton;
 
     @FXML
     private HBox toolbarHBox;
 
-    private final BeanValidation<RealityScannerSettingModel> beanValidation = new BeanValidation<>(this);
-
-    private final ValidationSupport validationSupport = new ValidationSupport();
-
     private final SpringFxLoader loader;
 
     private final HomeViewModel homeViewModel;
+
+    private Thread threadScanIp;
 
     @FXML
     protected void onClickActionGitHubRepositoryScanner() {
@@ -106,9 +118,9 @@ public class HomeController implements Initializable {
     @FXML
     protected void onClickPathDirectoryOutFile() {
         Stage stage = (Stage) outputDirectoryPathTextField.getScene().getWindow();
-        String path = DirectoryChooserUtils.buildDirectoryChooser(stage, "Поиск папки")
-                .orElseThrow(RuntimeException::new);
-        outputDirectoryPathTextField.setText(path);
+        DirectoryChooserUtils.buildDirectoryChooser(stage, "Поиск папки").ifPresent(path -> {
+            outputDirectoryPathTextField.setText(path);
+        });
     }
 
     @FXML
@@ -123,18 +135,58 @@ public class HomeController implements Initializable {
 
     @FXML
     protected void onClickScanButton() {
+
+        Task<Void> scanTask = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                homeViewModel.scanIpAddress();
+                return null;
+            }
+        };
+
+        scanTask.setOnSucceeded(e -> {
+            scanButton.setDisable(true);
+            stopScanButton.setDisable(false);
+            enterPanelVBox.setDisable(true);
+            toolbarHBox.setDisable(true);
+        });
+
+        scanTask.setOnFailed(e -> {
+            scanButton.setDisable(false);
+            stopScanButton.setDisable(true);
+            enterPanelVBox.setDisable(false);
+            toolbarHBox.setDisable(false);
+        });
+
+        threadScanIp = new Thread(scanTask);
         scanButton.setDisable(true);
         stopScanButton.setDisable(false);
         enterPanelVBox.setDisable(true);
         toolbarHBox.setDisable(true);
+        threadScanIp.start();
     }
 
     @FXML
     protected void onClickStopScanButton() {
+        threadScanIp.interrupt();
+        homeViewModel.stopScanIpAddress();
         scanButton.setDisable(false);
         stopScanButton.setDisable(true);
         enterPanelVBox.setDisable(false);
         toolbarHBox.setDisable(false);
+        exportToCsvButton.setDisable(tableViewScanner.getItems().isEmpty());
+    }
+
+
+    @FXML
+    protected void onClickExportToCsvButton() {
+        Stage stage = (Stage) exportToCsvButton.getScene().getWindow();
+        FileChooserUtils.buildSaveFileChooser(stage,
+                i18nService.get("chooser.file.export.title"),
+                "out.csv",
+                FileChooserUtils.CSV_FILTER).ifPresent(path-> {
+                    homeViewModel.fileExportToCsv(path, tableViewScanner.getItems());
+        });
     }
 
     @FXML
@@ -153,120 +205,138 @@ public class HomeController implements Initializable {
         });
     }
 
+    @FXML
+    protected void onClickCopyFromCell(KeyEvent keyEvent) {
+        if (!(keyEvent.isControlDown() && keyEvent.getCode() == KeyCode.C)) return;
+        TablePosition pos = tableViewScanner.getFocusModel().getFocusedCell();
+        if (pos == null) return;
+        Object cellValue = pos.getTableColumn().getCellData(pos.getRow());
+        if (cellValue == null) return;
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        ClipboardContent content = new ClipboardContent();
+        content.putString(cellValue.toString());
+        clipboard.setContent(content);
+        keyEvent.consume();
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        exportToCsvButton.setDisable(tableViewScanner.getItems().isEmpty());
+        tableViewScanner.getColumns().forEach(column -> {
+            TableColumn<RealityScannerModel,String> stringColumn = (TableColumn<RealityScannerModel, String>) column;
+            column.setCellValueFactory(new PropertyValueFactory<>(column.getId()));
+            stringColumn.setCellFactory(TextFieldTableCell.forTableColumn());
+        });
+        homeViewModel.getScanResultProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue == null) return;
+            tableViewScanner.getItems().add(newValue);
+        });
+
+        bindWidthToLabel(
+                portLabel,portTextField
+        );
+        bindWidthToLabel(
+                timeoutLabel,timeoutTextField
+        );
+        bindWidthToLabel(
+                countThreadLabel,countThreadTextField
+        );
+        onValidationForm();
         initValueFromSession();
         onEventOnChangeCheckBox();
     }
 
 
     private void onEventOnChangeCheckBox() {
-
-        RealityScannerSettingModel model = new RealityScannerSettingModel();
-
-        validationSupport.registerValidator(
-                scannerAddressTextField,
-                false,
-                (control, value) -> beanValidation.validate(model, control)
-        );
-        validationSupport.registerValidator(
-                portTextField,
-                false,
-                (control, value) -> beanValidation.validate(model, control)
-        );
-        validationSupport.registerValidator(
-                timeoutTextField,
-                false,
-                (control, value) -> beanValidation.validate(model, control)
-        );
-        validationSupport.registerValidator(
-                countThreadTextField,
-                false,
-                (control, value) -> beanValidation.validate(model, control)
-        );
-
-/*
-        this.settingVerboseCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
-            model.setUseVerbose(newValue);
-            validationSupport.revalidate();
-        });
-        this.timeoutTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-           model.setTimeout(newValue.isEmpty() ? null : Integer.parseInt(newValue));
-           validationSupport.revalidate();
-        });
-        this.countThreadTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-           model.setThread(newValue.isEmpty() ? null : Integer.parseInt(newValue));
-           validationSupport.revalidate();
-        });
         this.settingDefaultPortCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
             this.portTextField.setDisable(!newValue);
             if (!newValue) this.portTextField.setText("443");
-            validationSupport.revalidate();
-        });
-        this.portTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-            model.setPort(Integer.parseInt(newValue));
-            validationSupport.revalidate();
-        });
-        countThreadTextField.setTextFormatter(new TextFormatter<>(new IntegerStringConverter(), 1,change -> {
-            String newText = change.getControlNewText();
-            if (newText.isEmpty()) {
-                return change;
-            }
-            if (newText.matches("\\d{0,1}")) {
-                int value = Integer.parseInt(newText);
-                if (value > 0 && value <= 8) {
-                    return change;
-                }
-            }
-            return null;
-        }));
-        timeoutTextField.setTextFormatter(new TextFormatter<>(new IntegerStringConverter(), 0,change -> {
-            String newText = change.getControlNewText();
-            if (newText.isEmpty()) return change;
-            if (newText.matches("\\d{0,5}")) {
-                return change;
-            }
-            return null;
-        }));
-        portTextField.setTextFormatter(new TextFormatter<>(new IntegerStringConverter(), 443,change -> {
-            String newText = change.getControlNewText();
-            if (newText.isEmpty()) return change;
-            if (newText.matches("\\d{0,4}")) {
-                return change;
-            }
-            return null;
-        }));
-        scannerAddressTextField.setTextFormatter(new TextFormatter<>(change -> {
-            String newText = change.getControlNewText();
-            if (!newText.matches("[\\d\\.]*")) {
-                return null;
-            }
-            String[] parts = newText.split("\\.", -1);
-            if (parts.length > 4) return null;
-            for (String part : parts) {
-                if (part.length() > 3) return null;
-                if (!part.isEmpty()) {
-                    if (Integer.parseInt(part) > 255) return null;
-                }
-            }
-            return change;
-        }));
-         */
-        scannerAddressTextField.focusedProperty().addListener((obs, oldVal, newVal) -> {
-            String value = scannerAddressTextField.getText();
-            model.setIP(value);
-            validationSupport.revalidate();
+            homeViewModel.revalidateForm();
         });
         scannerUrlTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-           model.setURL(newValue);
-           validationSupport.revalidate();
+            if (oldValue.equalsIgnoreCase(newValue)) return;
+            scannerUrlTextField.setText(newValue);
+            homeViewModel.revalidateForm();
         });
-        validationSupport.invalidProperty().addListener((observable, oldValue, newValue) -> {
-           if (newValue != null) scanButton.setDisable(newValue);
+
+        homeViewModel.getInvalidPropertyValidate().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) scanButton.setDisable(newValue);
         });
+
+        onTextFormatter();
+
+        scannerAddressTextField.textProperty().bindBidirectional(
+                homeViewModel.ipAddressProperty()
+        );
+        scannerUrlTextField.textProperty().bindBidirectional(
+                homeViewModel.addressProperty()
+        );
+        portTextField.textProperty().bindBidirectional(
+                homeViewModel.portProperty()
+        );
+        timeoutTextField.textProperty().bindBidirectional(
+                homeViewModel.timeoutProperty()
+        );
+        countThreadTextField.textProperty().bindBidirectional(
+                homeViewModel.countThreadProperty()
+        );
+        outputDirectoryPathTextField.textProperty().bindBidirectional(
+                homeViewModel.pathDirectoryOut()
+        );
+        settingVerboseCheckBox.selectedProperty().bindBidirectional(
+                homeViewModel.verboseModeProperty()
+        );
         themeToggleButton.selectedProperty().bindBidirectional(
                 homeViewModel.darkModeProperty()
         );
+    }
+
+    private void onValidationForm() {
+        homeViewModel.setErrorDecoration(false);
+        homeViewModel.addControlRegister(UserScannerSessionSettings.class,
+                "IP", scannerAddressTextField,false);
+        /*
+        homeViewModel.addControlRegister(UserScannerSessionSettings.class,
+                "port", portTextField, false);
+        homeViewModel.addControlRegister(UserScannerSessionSettings.class,
+                "timeout", timeoutTextField,false);
+        homeViewModel.addControlRegister(UserScannerSessionSettings.class,
+                "thread",countThreadTextField,false);
+
+         */
+    }
+
+    private void onTextFormatter() {
+        countThreadTextField.setTextFormatter(
+                TextFormatterUtils.integerRangeFormatter(1, 1, 8)
+        );
+        timeoutTextField.setTextFormatter(
+                TextFormatterUtils.integerRangeFormatter(30, 0, 99999)
+        );
+        portTextField.setTextFormatter(
+                TextFormatterUtils.integerRangeFormatter(443, 1, 9999)
+        );
+        scannerAddressTextField.setTextFormatter(
+                TextFormatterUtils.scannerAddressTextFormatter()
+        );
+    }
+
+    private void bindWidthToLabel(Label label, TextField textField) {
+        Runnable updateWidth = () -> {
+            double labelWidth = computeTextWidth(label.getFont(), label.getText());
+            textField.setPrefWidth(labelWidth + 60);
+            textField.setMaxWidth(labelWidth + 60);
+        };
+
+        label.textProperty().addListener((obs, old, val) -> updateWidth.run());
+        label.fontProperty().addListener((obs, old, val) -> updateWidth.run());
+        updateWidth.run();
+    }
+
+    private double computeTextWidth(Font font, String text) {
+        Text helper = new Text(text);
+        helper.setFont(font);
+        return helper.getLayoutBounds().getWidth();
     }
 
     private void initValueFromSession() {

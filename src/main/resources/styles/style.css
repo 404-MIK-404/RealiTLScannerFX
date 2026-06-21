@@ -39,3 +39,8 @@
 .menu-toggle-like-menubar:selected {
     -fx-background-color: transparent;
 }
+
+.error {
+    -fx-border-color: red;
+    -fx-border-width: 2px;
+}

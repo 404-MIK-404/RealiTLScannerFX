@@ -61,6 +61,7 @@ public class SpringFxStyleLoader {
 
     private void applyTextSize(Scene scene, int textSize) {
         if (scene == null || scene.getRoot() == null) return;
+        //scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
         scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
     }
 
@@ -82,7 +83,8 @@ public class SpringFxStyleLoader {
         String needDeleteTheme = dark ? DEFAULT_THEME_CSS : DARK_THEME_CSS;
         URL urlDarkThemeCss = getClass().getResource(theme);
         String pathStyle = Objects.requireNonNull(urlDarkThemeCss).toExternalForm();
-        scene.getStylesheets().add(pathStyle);
+        boolean isHaveStyle = scene.getStylesheets().stream().anyMatch(vl -> vl.equals(theme));
+        if (!isHaveStyle) scene.getStylesheets().add(pathStyle);
         scene.getStylesheets().removeIf(style -> style.contains(needDeleteTheme));
     }
 

@@ -11,7 +11,7 @@ import java.util.Locale;
 @ToString
 @NoArgsConstructor
 @EqualsAndHashCode
-@JsonIgnoreProperties({"languageProperty", "textSizeProperty", "pathToolsProperty", "darkModeProperty"})
+@JsonIgnoreProperties()
 public class UserSession {
 
     private String language = null;
@@ -22,5 +22,6 @@ public class UserSession {
 
     private Boolean darkMode = false;
 
+    private UserScannerSessionSettings settings = new UserScannerSessionSettings();
 
 }

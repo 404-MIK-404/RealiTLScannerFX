@@ -1,63 +1,63 @@
 package com.mik.scanner.reality.tls.fx.validation;
 
 
-import com.mik.scanner.reality.tls.fx.annotation.FieldValidation;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.scene.control.Control;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.controlsfx.validation.ValidationResult;
+import org.controlsfx.validation.ValidationSupport;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ClassUtils;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
-public class BeanValidation<T> {
+public class BeanValidation {
 
     private final ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
 
     private final Validator validator = factory.getValidator();
 
-    private final HashMap<String, FieldValidation> mapControl = new HashMap<>();
+    @Getter
+    private final ValidationSupport validation = new ValidationSupport();
 
-    public BeanValidation(Object controller) {
-        Class<?> clazz = controller.getClass();
-        Arrays.stream(clazz.getDeclaredFields()).filter(field -> field.isAnnotationPresent(FieldValidation.class)).forEach(field -> {
-            Class<?> typeField = field.getType();
-            if (ClassUtils.isAssignable(Control.class,typeField)) {
-                FieldValidation fieldValidation = field.getAnnotation(FieldValidation.class);
-                String fieldName = field.getName();
-                if (mapControl.containsKey(fieldName)) return;
-                mapControl.put(fieldName,fieldValidation);
-            }
-        });
-    }
-
-    public ValidationResult validate(T t, Control control) {
-        Set<ConstraintViolation<T>> constraintViolations = validator.validate(t);
-        for (ConstraintViolation<T> constraintViolation : constraintViolations) {
-            String field = constraintViolation.getPropertyPath().toString();
-            String idControl = control.getId();
-            if (!mapControl.containsKey(idControl)) {
-                control.setStyle("");
-                return new ValidationResult();
-            }
-            FieldValidation fieldValidation = mapControl.get(idControl);
-            if (fieldValidation.field().equals(field)) {
-                control.setStyle("-fx-border-color: red; -fx-border-width: 2;");
-                return ValidationResult.fromError(control,constraintViolation.getMessage());
-            }
-        }
+    public ValidationResult validate(Class<?> clazz,String fieldName,Control control, Object value) {
+        Set<? extends ConstraintViolation<?>> constraintViolations = validator.validateValue(clazz, fieldName, value);
         control.setStyle("");
-        return new ValidationResult();
+        if (constraintViolations.isEmpty()) return new ValidationResult();
+        control.setStyle("-fx-border-color: red;");
+        String message = constraintViolations.stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining(", "));
+        return ValidationResult.fromError(control,message);
     }
 
+    public void setErrorDecoration(boolean enabled) {
+        validation.setErrorDecorationEnabled(enabled);
+    }
 
+    public void addControlRegister(Class<?> clazz,String fieldName,Control element, boolean required) {
+        validation.registerValidator(element, required, ((control, object) ->
+                validate(clazz,fieldName,control,object)
+        ));
+    }
+
+    public ReadOnlyBooleanProperty getInvalidProperty() {
+        return this.validation.invalidProperty();
+    }
+
+    public void revalidate() {
+        this.validation.revalidate();
+    }
 
 
 }

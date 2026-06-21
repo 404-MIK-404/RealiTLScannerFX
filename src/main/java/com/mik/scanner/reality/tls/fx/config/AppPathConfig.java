@@ -17,6 +17,8 @@ public class AppPathConfig {
 
     public static final String APP_PATH = appDirs.getUserDataDir(PACKAGE_PROJECT_NAME,null, "mik",true);
 
+    public static final File DEFAULT_PATH_OUT_SCAN = new File(APP_PATH, "out.csv");
+
     public static final File APP_PATH_LOGS = new File(APP_PATH, "logs");
 
 
