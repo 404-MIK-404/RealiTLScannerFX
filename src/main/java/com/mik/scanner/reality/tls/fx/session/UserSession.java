@@ -1,11 +1,10 @@
 package com.mik.scanner.reality.tls.fx.session;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.annotation.PostConstruct;
-import javafx.beans.property.*;
 import lombok.*;
 
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @ToString
@@ -21,6 +20,8 @@ public class UserSession {
     private String pathTools = "";
 
     private Boolean darkMode = false;
+
+    private List<UserScanFilter> filters = new ArrayList<>();
 
     private UserScannerSessionSettings settings = new UserScannerSessionSettings();
 

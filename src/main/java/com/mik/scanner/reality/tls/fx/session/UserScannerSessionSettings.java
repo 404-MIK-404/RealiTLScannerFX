@@ -10,12 +10,14 @@ import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.logging.log4j.util.Strings;
 import org.hibernate.validator.constraints.URL;
-import org.springframework.util.ReflectionUtils;
 
+import java.io.File;
+import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 @Data
@@ -61,9 +63,12 @@ public class UserScannerSessionSettings {
 
     public static class UserScannerSessionSettingsBuilder {
 
+        private static boolean isHaveOutputParam = false;
 
-        public static Map<String,String> build(UserScannerSessionSettings settings) throws IllegalAccessException {
-            boolean isHaveOutput = false;
+        private static Path path;
+
+        public static Map<String,String> build(UserScannerSessionSettings settings) throws IllegalAccessException, IOException {
+            isHaveOutputParam = false;
             Map<String,String> map = new HashMap<>();
             if (settings == null) return map;
 
@@ -80,17 +85,24 @@ public class UserScannerSessionSettings {
                         Object value = f.get(settings);
                         Set<? extends ConstraintViolation<?>> constraintViolations = validator.validateValue(clazz, f.getName(),value);
                         if (constraintViolations.isEmpty()) {
-                            if (f.getName().equalsIgnoreCase("pathDirectoryOut")) isHaveOutput = true;
+                            if (f.getName().equalsIgnoreCase("pathDirectoryOut")) isHaveOutputParam = true;
                             map.put(scannerValidation.command(),value.toString());
                         }
                         f.setAccessible(false);
                     }
                 }
             }
-            if (!isHaveOutput) {
-                map.put("-out",AppPathConfig.DEFAULT_PATH_OUT_SCAN.toString() );
+            if (!isHaveOutputParam) {
+                path = Files.createTempFile("out",".csv");
+                map.put("-out",path.toString());
             }
             return map;
+        }
+
+        public static void removeTempFile() throws IOException {
+            if (!isHaveOutputParam) {
+                Files.deleteIfExists(path);
+            }
         }
 
     }

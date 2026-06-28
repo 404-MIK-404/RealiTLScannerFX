@@ -229,7 +229,8 @@ public class HomeController implements Initializable {
         });
         homeViewModel.getScanResultProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null) return;
-            tableViewScanner.getItems().add(newValue);
+            boolean isValidValue = this.homeViewModel.filterValue(newValue);
+            if (isValidValue) tableViewScanner.getItems().add(newValue);
         });
 
         bindWidthToLabel(

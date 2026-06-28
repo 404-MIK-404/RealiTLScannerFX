@@ -1,0 +1,27 @@
+
+.search-text-field {
+    -fx-border-color: -color-border-default;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 0;
+}
+
+
+.search-text-field .left-node,
+.search-text-field .button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 5 8 5 5;
+    -fx-cursor: none;
+}
+
+.search-text-field .clear-icon {
+    -fx-icon-color: white;
+}
+
+.button-action-delete {
+    -fx-background-color: transparent;
+    -fx-padding: 8 8 8 8;
+    -fx-background-radius: 5,5,5;
+    -fx-pref-width: 20px;
+}
