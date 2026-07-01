@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.jfoenix.controls.JFXToggleButton?>
-<?import java.lang.String?>
 <?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -21,21 +19,23 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mik.scanner.reality.tls.fx.view.controller.HomeController">
-    <VBox prefHeight="700.0" prefWidth="1200.0" spacing="10.0">
+<?import com.jfoenix.controls.JFXToggleButton?>
+<?import java.lang.String?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.mik.scanner.reality.tls.fx.view.controller.HomeController">
+    <VBox prefHeight="700.0" prefWidth="1200.0">
       <HBox>
          <children>
               <MenuBar maxHeight="1.7976931348623157E308" style="-fx-alignment: center-left;">
                   <menus>
                       <Menu mnemonicParsing="false" text="File">
                           <items>
-                              <MenuItem mnemonicParsing="false" onAction="#onClickCloseApplication" text="Close" />
+                              <MenuItem mnemonicParsing="false" onAction="#onClickCloseApplication" text="%home.button.close-application" />
                           </items>
                       </Menu>
                   </menus>
-                  <padding>
-                      <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
-                  </padding>
+               <padding>
+                  <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
+               </padding>
               </MenuBar>
             <ToolBar HBox.hgrow="ALWAYS">
                 <items>
@@ -45,19 +45,19 @@
                         </padding>
                     </Button>
 
-                    <Button contentDisplay="RIGHT" mnemonicParsing="false" text="Filters">
+                    <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewFilters" userData="home.button.filter-view" text="%home.button.filter-view">
                         <padding>
                             <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                         </padding>
                     </Button>
 
-                    <Button contentDisplay="RIGHT" mnemonicParsing="false" text="GitHub">
+                    <Button contentDisplay="RIGHT" mnemonicParsing="false" userData="home.button.github" text="%home.button.github">
                         <padding>
                             <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                         </padding>
                     </Button>
                     <Region HBox.hgrow="ALWAYS" />
-                    <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false" stylesheets="@../../styles/style.css" text="%home.menubar.item.toggle.theme" userData="home.menubar.item.toggle.theme">
+                    <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false" stylesheets="@../../styles/style.css" text="%button-toggle.text" userData="button-toggle.text">
                         <styleClass>
                             <String fx:value="menu-toggle-like-menubar" />
                         </styleClass>
@@ -119,7 +119,7 @@
                                         </HBox>
                                         <VBox prefHeight="200.0" prefWidth="100.0">
                                             <children>
-                                                <Label text="Out"/>
+                                                <Label text="Out" />
                                                 <HBox prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                                                     <children>
                                                         <TextField fx:id="outputDirectoryPathTextField" disable="true" editable="false" HBox.hgrow="ALWAYS">
@@ -138,7 +138,7 @@
                 </HBox>
             </children>
             <padding>
-                <Insets bottom="10.0" left="10.0" right="10.0" />
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
             </padding>
         </VBox>
         <VBox prefHeight="200.0" prefWidth="100.0" VBox.vgrow="ALWAYS">
@@ -148,8 +148,6 @@
                     <items>
 
                         <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-
-                            <!-- Слева -->
                             <Button fx:id="scanButton" onAction="#onClickScanButton" text="Start Scanner">
                                 <!--<graphic>
                                     <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
@@ -172,7 +170,7 @@
                         <children>
                            <HBox alignment="CENTER_LEFT" maxHeight="1.7976931348623157E308" spacing="10.0" HBox.hgrow="ALWAYS">
                               <children>
-                                        <Button mnemonicParsing="false" onAction="#onClickViewFilters" text="List Filters">
+                                        <Button mnemonicParsing="false" onAction="#onClickViewFilters" text="%home.button.filter-view" userData="home.button.filter-view">
                                 <!--<graphic>
                                     <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
                                         <image>
@@ -181,7 +179,7 @@
                                     </ImageView>
                                 </graphic> -->
                             </Button>
-                                  <Button fx:id="exportToCsvButton" onAction="#onClickExportToCsvButton" mnemonicParsing="false" text="Export to CSV">
+                                  <Button fx:id="exportToCsvButton" mnemonicParsing="false" onAction="#onClickExportToCsvButton" text="Export to CSV">
                                 <!--<graphic>
                                     <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
                                         <image>
@@ -192,11 +190,11 @@
                             </Button>
                               </children>
                            </HBox>
-      
+
                                   <Region HBox.hgrow="ALWAYS" />
                            <HBox alignment="CENTER_RIGHT" spacing="20.0" HBox.hgrow="ALWAYS">
                               <children>
-            
+
                                         <!-- Справа -->
                                         <CheckBox fx:id="settingDefaultPortCheckBox" text="Use Default Port" HBox.hgrow="ALWAYS">
                             </CheckBox>
@@ -220,11 +218,11 @@
                 </ToolBar>
                 <TableView fx:id="tableViewScanner" onKeyPressed="#onClickCopyFromCell" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn prefWidth="75.0" fx:id="ip" text="IP" />
-                        <TableColumn prefWidth="75.0" fx:id="origin" text="ORIGIN" />
-                        <TableColumn prefWidth="75.0" fx:id="certDomain" text="CERT_DOMAIN" />
-                        <TableColumn prefWidth="75.0" fx:id="certIssuer" text="CERT_ISSUER" />
-                        <TableColumn prefWidth="75.0" fx:id="geoCode" text="GEO_CODE" />
+                        <TableColumn fx:id="ip" prefWidth="75.0" text="IP" />
+                        <TableColumn fx:id="origin" prefWidth="75.0" text="ORIGIN" />
+                        <TableColumn fx:id="certDomain" prefWidth="75.0" text="CERT_DOMAIN" />
+                        <TableColumn fx:id="certIssuer" prefWidth="75.0" text="CERT_ISSUER" />
+                        <TableColumn fx:id="geoCode" prefWidth="75.0" text="GEO_CODE" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

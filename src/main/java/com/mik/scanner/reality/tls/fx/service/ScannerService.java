@@ -70,6 +70,11 @@ public class ScannerService {
             }
         }
         process = null;
+        try {
+            UserScannerSessionSettings.UserScannerSessionSettingsBuilder.removeTempFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private IntegrationFlow integrationFlowFileScanIp(String output) {

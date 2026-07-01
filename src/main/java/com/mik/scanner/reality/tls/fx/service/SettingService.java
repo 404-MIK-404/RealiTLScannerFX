@@ -2,10 +2,13 @@ package com.mik.scanner.reality.tls.fx.service;
 
 
 import com.mik.scanner.reality.tls.fx.aspect.annotation.LoggingAroundTracking;
+import com.mik.scanner.reality.tls.fx.session.UserScanFilter;
 import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import com.mik.scanner.reality.tls.fx.session.UserSession;
 import jakarta.annotation.PostConstruct;
 import javafx.beans.property.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,9 @@ public class SettingService {
 
     @Getter
     private final BooleanProperty darkMode = new SimpleBooleanProperty(false);
+
+    @Getter
+    private final SimpleObjectProperty<UserScanFilter> filter = new SimpleObjectProperty<>();
 
     @Getter
     private final StringProperty path = new SimpleStringProperty();
@@ -57,6 +63,7 @@ public class SettingService {
     @PostConstruct
     public void init() {
         loadSettings();
+
         darkMode.addListener((observable, oldValue, newValue) -> {
             sessionService.setDarkMode(newValue);
         });
@@ -68,6 +75,9 @@ public class SettingService {
         });
         textSize.addListener((observable, oldValue, newValue) -> {
             sessionService.setTextSize(newValue.intValue());
+        });
+        filter.addListener((observable, oldValue, newValue) -> {
+            sessionService.addFilter(newValue);
         });
 
         ip.addListener((observable, oldValue, newValue) -> {
@@ -98,6 +108,17 @@ public class SettingService {
 
     }
 
+    public List<UserScanFilter> getFilters() {
+        return sessionService.getFilters();
+    }
+
+    public void addFilter(UserScanFilter filter) {
+        sessionService.addFilter(filter);
+    }
+
+    public void removeFilter(UserScanFilter filter) {
+        sessionService.removeFilter(filter);
+    }
 
 
     @LoggingAroundTracking

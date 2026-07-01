@@ -61,7 +61,6 @@ public class SpringFxStyleLoader {
 
     private void applyTextSize(Scene scene, int textSize) {
         if (scene == null || scene.getRoot() == null) return;
-        //scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
         scene.getRoot().setStyle("-fx-font-size: " + textSize + "pt;");
     }
 

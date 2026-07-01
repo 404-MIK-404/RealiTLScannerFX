@@ -1,12 +1,14 @@
 package com.mik.scanner.reality.tls.fx.service;
 
 
+import com.mik.scanner.reality.tls.fx.session.UserScanFilter;
 import com.mik.scanner.reality.tls.fx.session.UserSession;
 import com.mik.scanner.reality.tls.fx.store.SessionStore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +20,18 @@ public class SessionService {
 
     public void onSaveSession() throws IOException {
         store.saveSession(session);
+    }
+
+    public List<UserScanFilter> getFilters() {
+        return session.getFilters();
+    }
+
+    public void addFilter(UserScanFilter filter) {
+        session.getFilters().add(filter);
+    }
+
+    public void removeFilter(UserScanFilter filter) {
+        session.getFilters().remove(filter);
     }
 
     public void setDarkMode(boolean darkMode) {

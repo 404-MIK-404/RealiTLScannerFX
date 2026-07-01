@@ -10,27 +10,33 @@ public enum View {
 
     HOME(
             "/views/home-view/home-view.fxml",
-            "Home"
+            "Home",
+            true
     ),
 
     SETTINGS(
             "/views/setting-view/setting-view.fxml",
-            "Settings"
+            "Settings",
+            false
     ),
 
     ABOUT(
             "/views/about-view/about-view.fxml",
-            "About"
+            "About",
+            false
     ),
 
     FILTERS(
             "/views/filters-view/filters-view.fxml",
-            "Filters"
+            "Filters",
+            false
     );
 
     private String fxmlPath;
 
     private String title;
+
+    private boolean isClosedApplication;
 
 
 }

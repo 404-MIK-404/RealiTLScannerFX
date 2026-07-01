@@ -44,3 +44,16 @@
     -fx-border-color: red;
     -fx-border-width: 2px;
 }
+
+.app-window {
+    -fx-background-color: #1e1f22;
+}
+
+.card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+
+    -fx-effect: dropshadow(gaussian,
+    rgba(0,0,0,0.15),
+    25, 0, 0, 6);
+}

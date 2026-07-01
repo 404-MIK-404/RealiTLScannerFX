@@ -25,6 +25,10 @@ public class TableViewDataFilter<T> {
         table.setItems(filteredData);
     }
 
+    public void deleteRow(T item) {
+        dataMaster.remove(item);
+    }
+
     @SafeVarargs
     public final void addFunctionFilter(Function<T, String> ...filters) {
         filterFunctions.addAll(Arrays.asList(filters));

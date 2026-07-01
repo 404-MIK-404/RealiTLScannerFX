@@ -3,8 +3,10 @@ package com.mik.scanner.reality.tls.fx.viewmodel;
 
 import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerModel;
 import com.mik.scanner.reality.tls.fx.service.CsvService;
+import com.mik.scanner.reality.tls.fx.service.FilterService;
 import com.mik.scanner.reality.tls.fx.service.ScannerService;
 import com.mik.scanner.reality.tls.fx.service.SettingService;
+import com.mik.scanner.reality.tls.fx.session.UserScanFilter;
 import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import com.mik.scanner.reality.tls.fx.validation.BeanValidation;
 import javafx.beans.property.*;
@@ -31,6 +33,8 @@ public class HomeViewModel {
     private final ScannerService scannerService;
 
     private final CsvService csvService;
+
+    private final FilterService filterService;
 
     private final BeanValidation validation;
 
@@ -102,6 +106,11 @@ public class HomeViewModel {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public boolean filterValue(RealityScannerModel value) {
+        List<UserScanFilter> filters = settingService.getFilters();
+        return !filterService.onFilterScan(filters,value);
     }
 
 }
