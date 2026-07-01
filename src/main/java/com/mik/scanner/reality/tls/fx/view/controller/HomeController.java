@@ -13,6 +13,7 @@ import com.mik.scanner.reality.tls.fx.util.FileChooserUtils;
 import com.mik.scanner.reality.tls.fx.util.TextFormatterUtils;
 import com.mik.scanner.reality.tls.fx.viewmodel.HomeViewModel;
 import javafx.application.HostServices;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -28,7 +29,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Scope;
@@ -64,7 +64,6 @@ public class HomeController implements Initializable {
 
     @FXML
     private TextField portTextField;
-
 
     @FXML
     private Label timeoutLabel;
@@ -191,7 +190,6 @@ public class HomeController implements Initializable {
 
     @FXML
     protected void onClickCloseApplication() {
-        Stage stage = (Stage) enterPanelVBox.getScene().getWindow();
         Optional<ButtonType> result = AlterUtils.buildAlter(Alert.AlertType.CONFIRMATION,
                 i18nService.get("alter.exit.header-text"),
                 i18nService.get("alter.exit.header-text"),
@@ -200,8 +198,7 @@ public class HomeController implements Initializable {
         );
         result.ifPresent(resultRes -> {
             if (resultRes.getButtonData() != ButtonBar.ButtonData.YES) return;
-            stage.close();
-            stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST));
+            Platform.exit();
         });
     }
 

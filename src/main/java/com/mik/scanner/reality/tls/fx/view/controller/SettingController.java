@@ -6,7 +6,7 @@ import com.mik.scanner.reality.tls.fx.service.I18nService;
 import com.mik.scanner.reality.tls.fx.util.FileChooserUtils;
 import com.mik.scanner.reality.tls.fx.view.component.ChoiceBoxLanguageStringConverter;
 import com.mik.scanner.reality.tls.fx.viewmodel.SettingViewModel;
-import javafx.application.HostServices;;
+import javafx.application.HostServices;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
