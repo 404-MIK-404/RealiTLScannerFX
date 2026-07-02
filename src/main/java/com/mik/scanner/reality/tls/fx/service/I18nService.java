@@ -27,8 +27,12 @@ public class I18nService {
         return MessageFormat.format(pattern, args);
     }
 
+    public ObjectProperty<ResourceBundle> getObjectPropertyResourceBundle() {
+        return loader.getResourceBundleProperty();
+    }
+
     public ButtonType button(String key, ButtonBar.ButtonData button) {
-        return new ButtonType(key, button);
+        return new ButtonType(loader.textByKey(key), button);
     }
 
 }

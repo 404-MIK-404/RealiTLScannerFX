@@ -180,18 +180,21 @@ public class HomeController implements Initializable {
     @FXML
     protected void onClickExportToCsvButton() {
         Stage stage = (Stage) exportToCsvButton.getScene().getWindow();
-        FileChooserUtils.buildSaveFileChooser(stage,
-                i18nService.get("chooser.file.export.title"),
-                "out.csv",
-                FileChooserUtils.CSV_FILTER).ifPresent(path-> {
-                    homeViewModel.fileExportToCsv(path, tableViewScanner.getItems());
+        FileChooserUtils.buildSaveFileChooser(stage, i18nService.get("chooser.file.export.title"), "out.csv", FileChooserUtils.CSV_FILTER).ifPresent(path-> {
+            homeViewModel.fileExportToCsv(path, tableViewScanner.getItems());
+            AlterUtils.buildAlter(Alert.AlertType.CONFIRMATION,
+                    i18nService.get("alter.export.title"),
+                    i18nService.get("alter.export.message"),
+                    i18nService.get("alter.export.warning", path.toString(),
+                            ButtonType.OK)
+            );
         });
     }
 
     @FXML
     protected void onClickCloseApplication() {
         Optional<ButtonType> result = AlterUtils.buildAlter(Alert.AlertType.CONFIRMATION,
-                i18nService.get("alter.exit.header-text"),
+                i18nService.get("alter.exit.title"),
                 i18nService.get("alter.exit.header-text"),
                 i18nService.button("alter.exit.button.name.yes",ButtonBar.ButtonData.YES),
                 i18nService.button("alter.exit.button.name.no", ButtonBar.ButtonData.NO)

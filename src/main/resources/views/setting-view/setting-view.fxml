@@ -32,9 +32,13 @@
                         <HBox maxWidth="1.7976931348623157E308">
                             <children>
 
-                                <TextField fx:id="textFieldPathTool" disable="true" editable="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" promptText="%settings.field.prompt.path.tool" userData="settings.field.prompt.path.tool" HBox.hgrow="ALWAYS" />
+                                <TextField fx:id="textFieldPathTool" disable="true" editable="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308"
+                                           promptText="%settings.field.prompt.path.tool" userData="settings.field.prompt.path.tool"
+                                           HBox.hgrow="ALWAYS" />
 
-                                <Button mnemonicParsing="false" onAction="#onClickFindFileTool" prefHeight="25.0" prefWidth="144.0" text="%settings.button.text.path.tool" userData="settings.button.text.path.tool" HBox.hgrow="ALWAYS" />
+                                <Button mnemonicParsing="false" onAction="#onClickFindFileTool" prefHeight="25.0" prefWidth="144.0"
+                                        text="%settings.button.text.path.tool" userData="settings.button.text.path.tool"
+                                        HBox.hgrow="ALWAYS" />
                             </children>
                         </HBox>
                     </children>
@@ -50,12 +54,12 @@
                     <ToolBar prefHeight="40.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
                         <items>
 
-                            <Button onAction="#onClickCloseSetting" text="%settings.button.close" userData="settings.button.close" />
+                            <Button onAction="#onClickCloseSetting" text="%button.close" userData="button.close" />
 
                             <Button mnemonicParsing="false" onAction="#onClickOpenLogs" text="%settings.button.log" userData="settings.button.log" />
 
                             <Region HBox.hgrow="ALWAYS" />
-                            <Hyperlink fx:id="linkRealiTLScanner" ellipsisString="https://github.com/XTLS/RealiTLScanner" onAction="#onClickOpenLinkProject" text="%settings.hyperlink.text" userData="settings.hyperlink.text" />
+                            <Hyperlink fx:id="linkRealiTLScanner" ellipsisString="https://github.com/XTLS/RealiTLScanner" onAction="#onClickOpenLinkProject" text="%hyperlink.realitlscanner.github" userData="hyperlink.realitlscanner.github" />
                         </items>
                     </ToolBar>
                 </children>
@@ -69,7 +73,6 @@
                 <children>
                     <ToolBar HBox.hgrow="ALWAYS">
                         <items>
-                            <Label text="Settings" />
                             <Region HBox.hgrow="ALWAYS" />
                             <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false" maxHeight="1.7976931348623157E308" size="8.0" styleClass="menu-toggle-like-menubar" stylesheets="@../../styles/style.css" text="%home.menubar.item.toggle.theme" userData="home.menubar.item.toggle.theme">
                                 <padding>

@@ -10,26 +10,23 @@ public enum View {
 
     HOME(
             "/views/home-view/home-view.fxml",
-            "Home",
-            true
+            "home.title",
+            true,
+            "ip-location.png"
     ),
 
     SETTINGS(
             "/views/setting-view/setting-view.fxml",
-            "Settings",
-            false
-    ),
-
-    ABOUT(
-            "/views/about-view/about-view.fxml",
-            "About",
-            false
+            "settings.title",
+            false,
+            "settings.png"
     ),
 
     FILTERS(
             "/views/filters-view/filters-view.fxml",
-            "Filters",
-            false
+            "filter.title",
+            false,
+            "filter-check.png"
     );
 
     private String fxmlPath;
@@ -38,5 +35,6 @@ public enum View {
 
     private boolean isClosedApplication;
 
+    private String pathIcon;
 
 }

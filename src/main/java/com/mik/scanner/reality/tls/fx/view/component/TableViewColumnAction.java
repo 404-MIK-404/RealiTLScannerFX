@@ -61,8 +61,8 @@ public class TableViewColumnAction extends TableCell<UserScanFilter, String> {
         deleteButton.setOnAction(e -> {
             UserScanFilter filter = getTableView().getItems().get(getIndex());
             Optional<ButtonType> result = AlterUtils.buildAlter(Alert.AlertType.WARNING,
-                    i18nService.get("alter.exit.header-text"),
-                    i18nService.get("alter.exit.header-text"),
+                    i18nService.get("alter.exit.title"),
+                    i18nService.get("alter.delete.item"),
                     i18nService.button("alter.exit.button.name.yes", ButtonBar.ButtonData.YES),
                     i18nService.button("alter.exit.button.name.no", ButtonBar.ButtonData.NO)
             );

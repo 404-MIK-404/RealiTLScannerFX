@@ -17,6 +17,7 @@ import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
+import org.kordamp.ikonli.fontawesome5.FontAwesomeBrands;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
@@ -67,9 +68,9 @@ public class FiltersScannerController implements Initializable {
             tableViewFilter.setItems(FXCollections.observableArrayList(viewModel.filters()));
         } else {
             AlterUtils.buildAlter(Alert.AlertType.CONFIRMATION,
+                    i18nService.get("alter.exit.title"),
                     i18nService.get("alter.exit.header-text"),
-                    i18nService.get("alter.exit.header-text"),
-                    i18nService.button("alter.exit.button.name.yes",ButtonBar.ButtonData.YES),
+                    i18nService.button("alter.exit.button.name.yes", ButtonBar.ButtonData.YES),
                     i18nService.button("alter.exit.button.name.no", ButtonBar.ButtonData.NO)
             );
         }
