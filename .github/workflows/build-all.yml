@@ -9,6 +9,15 @@ jobs:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - os: windows-latest
+            javafx_os: windows-x64
+
+          - os: ubuntu-latest
+            javafx_os: linux-x64
+
+          - os: macos-latest
+            javafx_os: osx-aarch64
 
     runs-on: ${{ matrix.os }}
 
@@ -23,34 +32,40 @@ jobs:
           java-version: 17
           cache: maven
 
-      - name: Build JAR
-        run: mvn clean package
-
-      - name: Detect JAR name (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $jar = Get-ChildItem target/*.jar | Where-Object { $_.Name -notlike "*original*" } | Select-Object -First 1
-          echo "JAR_NAME=$($jar.Name)" >> $env:GITHUB_ENV
-
-      - name: Detect JAR name (Unix)
-        if: runner.os != 'Windows'
+      # ---------------- СБОРКА И ПОДГОТОВКА ЗАВИСИМОСТЕЙ ----------------
+      - name: Build JAR and Gather Dependencies
         shell: bash
         run: |
-          JAR=$(ls target/*.jar | grep -v original | head -n 1)
-          echo "JAR_NAME=$(basename $JAR)" >> $GITHUB_ENV
+          mvn clean package -DskipTests
+          mvn dependency:copy-dependencies -DoutputDirectory=target/jpackage-input
+          cp target/RealiTLScannerFX-1.0-SNAPSHOT.jar target/jpackage-input/
+
+      # ---------------- СКАЧИВАНИЕ JAVAFX JMODS ----------------
+      - name: Download JavaFX JMODS
+        shell: bash
+        run: |
+          VERSION=17.0.2
+          OS=${{ matrix.javafx_os }}
+          echo "Downloading JavaFX JMODS for $OS"
+          URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-jmods.zip"
+          curl -L -f -o javafx.zip "$URL"
+          unzip javafx.zip -d javafx
 
       # ---------------- WINDOWS ----------------
       - name: Build Windows EXE
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $JAVAFX = "javafx/javafx-jmods-17.0.2"
+
           jpackage `
             --type exe `
             --name RealiTLScannerFX `
-            --input target `
-            --main-jar $env:JAR_NAME `
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication `
+            --input target/jpackage-input `
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar `
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher `
+            --module-path $JAVAFX `
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported `
             --win-menu `
             --win-shortcut `
             --dest dist
@@ -58,27 +73,34 @@ jobs:
       # ---------------- LINUX ----------------
       - name: Build Linux DEB
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           jpackage \
             --type deb \
             --name RealiTLScannerFX \
-            --input target \
-            --main-jar $JAR_NAME \
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --input target/jpackage-input \
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
+            --module-path javafx/javafx-jmods-17.0.2 \
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported \
             --dest dist
 
       # ---------------- MACOS ----------------
       - name: Build macOS DMG
         if: runner.os == 'macOS'
+        shell: bash
         run: |
           jpackage \
             --type dmg \
             --name RealiTLScannerFX \
-            --input target \
-            --main-jar $JAR_NAME \
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --input target/jpackage-input \
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
+            --module-path javafx/javafx-jmods-17.0.2 \
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported \
             --dest dist
 
+      # ---------------- UPLOAD ----------------
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
