@@ -12,4 +12,6 @@ public @interface ScannerValidation {
 
     String command();
 
+    boolean isNeedSetValue() default false;
+
 }

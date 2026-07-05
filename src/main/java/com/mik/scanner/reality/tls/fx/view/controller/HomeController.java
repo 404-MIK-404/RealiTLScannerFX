@@ -77,8 +77,11 @@ public class HomeController implements Initializable {
     @FXML
     private TextField countThreadTextField;
 
+    /*
     @FXML
     private TextField scannerUrlTextField;
+
+     */
 
     @FXML
     private TextField outputDirectoryPathTextField;
@@ -254,11 +257,14 @@ public class HomeController implements Initializable {
             if (!newValue) this.portTextField.setText("443");
             homeViewModel.revalidateForm();
         });
+        /*
         scannerUrlTextField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (oldValue.equalsIgnoreCase(newValue)) return;
             scannerUrlTextField.setText(newValue);
             homeViewModel.revalidateForm();
         });
+
+         */
 
         homeViewModel.getInvalidPropertyValidate().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) scanButton.setDisable(newValue);
@@ -269,9 +275,12 @@ public class HomeController implements Initializable {
         scannerAddressTextField.textProperty().bindBidirectional(
                 homeViewModel.ipAddressProperty()
         );
+        /*
         scannerUrlTextField.textProperty().bindBidirectional(
                 homeViewModel.addressProperty()
         );
+
+         */
         portTextField.textProperty().bindBidirectional(
                 homeViewModel.portProperty()
         );
@@ -296,15 +305,12 @@ public class HomeController implements Initializable {
         homeViewModel.setErrorDecoration(false);
         homeViewModel.addControlRegister(UserScannerSessionSettings.class,
                 "IP", scannerAddressTextField,false);
-        /*
         homeViewModel.addControlRegister(UserScannerSessionSettings.class,
                 "port", portTextField, false);
         homeViewModel.addControlRegister(UserScannerSessionSettings.class,
                 "timeout", timeoutTextField,false);
         homeViewModel.addControlRegister(UserScannerSessionSettings.class,
                 "thread",countThreadTextField,false);
-
-         */
     }
 
     private void onTextFormatter() {

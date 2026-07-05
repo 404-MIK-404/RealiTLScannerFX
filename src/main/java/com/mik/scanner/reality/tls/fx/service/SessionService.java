@@ -54,15 +54,15 @@ public class SessionService {
         session.getSettings().setIP(ip);
     }
 
-    public void setPort(Integer port) {
+    public void setPort(String port) {
         session.getSettings().setPort(port);
     }
 
-    public void setTimeout(Integer timeout) {
+    public void setTimeout(String timeout) {
         session.getSettings().setTimeout(timeout);
     }
 
-    public void setCountThread(Integer countThread) {
+    public void setCountThread(String countThread) {
         session.getSettings().setThread(countThread);
     }
 

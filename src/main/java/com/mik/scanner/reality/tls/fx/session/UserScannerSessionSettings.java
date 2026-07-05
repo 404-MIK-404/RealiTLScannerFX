@@ -25,7 +25,7 @@ import java.util.*;
 @AllArgsConstructor
 public class UserScannerSessionSettings {
 
-
+    @ScannerValidation(command = "-v")
     private boolean isUseVerbose = false;
 
     @NotNull(message = "IP должен быть заполнен")
@@ -33,32 +33,32 @@ public class UserScannerSessionSettings {
             regexp = "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$",
             message = "Некорректный IP"
     )
-    @ScannerValidation(command = "-addr")
+    @ScannerValidation(command = "-addr", isNeedSetValue = true)
     private String IP = "";
 
     @NotNull(message = "Порт должн быть заполнен")
-    @ScannerValidation(command = "-port")
-    private Integer port = 443;
+    @ScannerValidation(command = "-port", isNeedSetValue = true)
+    private String port = "443";
 
     @Max(65535)
     @NotNull(message = "Timeout пустой !")
-    @ScannerValidation(command = "-timeout")
-    private Integer timeout = 10;
+    @ScannerValidation(command = "-timeout", isNeedSetValue = true)
+    private String timeout = "10";
 
     @Min(value = 1, message = "Должен быть 1 поток")
     @NotNull(message = "Thread пустой !")
-    @ScannerValidation(command = "-thread")
-    private Integer thread = 1;
+    @ScannerValidation(command = "-thread", isNeedSetValue = true)
+    private String thread = "1";
 
     @NotNull(message = "Не должен быть пустым !")
     @NotBlank(message = "URL не должен быть пустым !")
     @URL(message = "Некорректный URL")
-    @ScannerValidation(command = "-url")
+    @ScannerValidation(command = "-url" , isNeedSetValue = true)
     private String URL = "";
 
     @NotNull(message = "OUT не пустой")
     @NotBlank(message = "OUT не должен быть пустым")
-    @ScannerValidation(command = "-out")
+    @ScannerValidation(command = "-out" , isNeedSetValue = true)
     private String pathDirectoryOut = "";
 
     public static class UserScannerSessionSettingsBuilder {
@@ -81,12 +81,18 @@ public class UserScannerSessionSettings {
                 Annotation[] annotations = f.getAnnotations();
                 for (Annotation a : annotations) {
                     if (a instanceof ScannerValidation scannerValidation) {
+                        boolean isNeedSetValue = scannerValidation.isNeedSetValue();
                         f.setAccessible(true);
                         Object value = f.get(settings);
                         Set<? extends ConstraintViolation<?>> constraintViolations = validator.validateValue(clazz, f.getName(),value);
-                        if (constraintViolations.isEmpty()) {
-                            if (f.getName().equalsIgnoreCase("pathDirectoryOut")) isHaveOutputParam = true;
-                            map.put(scannerValidation.command(),value.toString());
+                        boolean isViolationEmpty = constraintViolations.isEmpty();
+                        if (!isNeedSetValue) {
+                            if (isViolationEmpty) map.put(scannerValidation.command(), "");
+                        } else {
+                            if (isViolationEmpty) {
+                                if (f.getName().equalsIgnoreCase("pathDirectoryOut")) isHaveOutputParam = true;
+                                map.put(scannerValidation.command(),value.toString());
+                            }
                         }
                         f.setAccessible(false);
                     }
