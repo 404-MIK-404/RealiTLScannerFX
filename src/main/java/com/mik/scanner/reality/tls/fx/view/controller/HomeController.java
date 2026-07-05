@@ -35,6 +35,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
+import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -84,6 +85,9 @@ public class HomeController implements Initializable {
      */
 
     @FXML
+    private ToolBar toolbarMenu;
+
+    @FXML
     private TextField outputDirectoryPathTextField;
 
     @FXML
@@ -118,10 +122,34 @@ public class HomeController implements Initializable {
     }
 
     @FXML
+    protected void onClickActionGitHubMyRepositoryGUI() {
+        hostServices.showDocument(
+                "https://github.com/404-MIK-404/RealiTLScannerFX"
+        );
+    }
+
+    @FXML
+    protected void onClickActionResetPort() {
+
+        Optional<ButtonType> result = AlterUtils.buildAlter(Alert.AlertType.WARNING,
+                i18nService.get("alter.exit.title"),
+                i18nService.get("alter.reset-port"),
+                i18nService.button("alter.exit.button.name.yes",ButtonBar.ButtonData.YES),
+                i18nService.button("alter.exit.button.name.no", ButtonBar.ButtonData.NO)
+        );
+        result.ifPresent(resultRes -> {
+            if (resultRes.getButtonData() != ButtonBar.ButtonData.YES) return;
+            this.portTextField.setText("443");
+            homeViewModel.revalidateForm();
+        });
+
+    }
+
+    @FXML
     protected void onClickPathDirectoryOutFile() {
         Stage stage = (Stage) outputDirectoryPathTextField.getScene().getWindow();
-        DirectoryChooserUtils.buildDirectoryChooser(stage, "Поиск папки").ifPresent(path -> {
-            outputDirectoryPathTextField.setText(path);
+        FileChooserUtils.buildSaveFileChooser(stage, i18nService.get("chooser.output-directory.title"), "out.csv", FileChooserUtils.CSV_FILTER).ifPresent(path-> {
+            outputDirectoryPathTextField.setText(path.toString());
         });
     }
 
@@ -151,6 +179,7 @@ public class HomeController implements Initializable {
             stopScanButton.setDisable(false);
             enterPanelVBox.setDisable(true);
             toolbarHBox.setDisable(true);
+            toolbarMenu.setDisable(true);
         });
 
         scanTask.setOnFailed(e -> {
@@ -158,6 +187,7 @@ public class HomeController implements Initializable {
             stopScanButton.setDisable(true);
             enterPanelVBox.setDisable(false);
             toolbarHBox.setDisable(false);
+            toolbarMenu.setDisable(false);
         });
 
         threadScanIp = new Thread(scanTask);
@@ -165,6 +195,7 @@ public class HomeController implements Initializable {
         stopScanButton.setDisable(false);
         enterPanelVBox.setDisable(true);
         toolbarHBox.setDisable(true);
+        toolbarMenu.setDisable(true);
         threadScanIp.start();
     }
 
@@ -176,6 +207,7 @@ public class HomeController implements Initializable {
         stopScanButton.setDisable(true);
         enterPanelVBox.setDisable(false);
         toolbarHBox.setDisable(false);
+        toolbarMenu.setDisable(false);
         exportToCsvButton.setDisable(tableViewScanner.getItems().isEmpty());
     }
 
@@ -252,11 +284,14 @@ public class HomeController implements Initializable {
 
 
     private void onEventOnChangeCheckBox() {
+        /*
         this.settingDefaultPortCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
             this.portTextField.setDisable(!newValue);
             if (!newValue) this.portTextField.setText("443");
             homeViewModel.revalidateForm();
         });
+
+         */
         /*
         scannerUrlTextField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (oldValue.equalsIgnoreCase(newValue)) return;
@@ -293,9 +328,12 @@ public class HomeController implements Initializable {
         outputDirectoryPathTextField.textProperty().bindBidirectional(
                 homeViewModel.pathDirectoryOut()
         );
+        /*
         settingVerboseCheckBox.selectedProperty().bindBidirectional(
                 homeViewModel.verboseModeProperty()
         );
+
+         */
         themeToggleButton.selectedProperty().bindBidirectional(
                 homeViewModel.darkModeProperty()
         );

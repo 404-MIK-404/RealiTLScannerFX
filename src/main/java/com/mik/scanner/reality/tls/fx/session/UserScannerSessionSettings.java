@@ -37,6 +37,7 @@ public class UserScannerSessionSettings {
     private String IP = "";
 
     @NotNull(message = "Порт должн быть заполнен")
+    @NotEmpty()
     @ScannerValidation(command = "-port", isNeedSetValue = true)
     private String port = "443";
 
