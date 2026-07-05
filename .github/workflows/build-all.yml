@@ -32,41 +32,28 @@ jobs:
           java-version: 17
           cache: maven
 
-      - name: Build JAR
-        run: mvn clean package
-
-      # ---------------- DETECT JAR ----------------
-      - name: Detect JAR name (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $jar = Get-ChildItem target/*.jar |
-            Where-Object { $_.Name -notlike "*original*" } |
-            Select-Object -First 1
-          echo "JAR_NAME=$($jar.Name)" >> $env:GITHUB_ENV
-
-      - name: Detect JAR name (Unix)
-        if: runner.os != 'Windows'
+      # ---------------- СБОРКА И ПОДГОТОВКА ДИРЕКТОРИИ ИНПУТА ----------------
+      - name: Build JAR and Gather Dependencies
         shell: bash
         run: |
-          JAR=$(ls target/*.jar | grep -v original | head -n 1)
-          echo "JAR_NAME=$(basename $JAR)" >> $GITHUB_ENV
+          # 1. Компилируем основной проект
+          mvn clean package -DskipTests
+          
+          # 2. Скачиваем все сторонние библиотеки (Spring, AtlantaFX и т.д.) в отдельную папку
+          mvn dependency:copy-dependencies -DoutputDirectory=target/jpackage-input
+          
+          # 3. Копируем наш основной JAR-файл в эту же папку к остальным библиотекам
+          cp target/RealiTLScannerFX-1.0-SNAPSHOT.jar target/jpackage-input/
 
-      # ---------------- DOWNLOAD JAVAFX ----------------
+      # ---------------- СКАЧИВАНИЕ SDK JAVAFX ----------------
       - name: Download JavaFX SDK
         shell: bash
         run: |
           VERSION=21.0.2
           OS=${{ matrix.javafx_os }}
-
           echo "Downloading JavaFX for $OS"
-
           URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip"
-
-          echo "URL: $URL"
-
           curl -L -f -o javafx.zip "$URL"
-
           unzip javafx.zip -d javafx
 
       # ---------------- WINDOWS ----------------
@@ -75,13 +62,12 @@ jobs:
         shell: pwsh
         run: |
           $JAVAFX = "javafx/javafx-sdk-21.0.2/lib"
-
           jpackage `
             --type exe `
             --name RealiTLScannerFX `
-            --input target `
-            --main-jar $env:JAR_NAME `
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication `
+            --input target/jpackage-input `
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar `
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher `
             --module-path $JAVAFX `
             --add-modules javafx.controls,javafx.fxml `
             --win-menu `
@@ -96,9 +82,9 @@ jobs:
           jpackage \
             --type deb \
             --name RealiTLScannerFX \
-            --input target \
-            --main-jar $JAR_NAME \
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --input target/jpackage-input \
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
             --module-path javafx/javafx-sdk-21.0.2/lib \
             --add-modules javafx.controls,javafx.fxml \
             --dest dist
@@ -111,9 +97,9 @@ jobs:
           jpackage \
             --type dmg \
             --name RealiTLScannerFX \
-            --input target \
-            --main-jar $JAR_NAME \
-            --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --input target/jpackage-input \
+            --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
+            --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
             --module-path javafx/javafx-sdk-21.0.2/lib \
             --add-modules javafx.controls,javafx.fxml \
             --dest dist
