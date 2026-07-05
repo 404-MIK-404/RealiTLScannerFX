@@ -42,7 +42,7 @@ public class ScannerService {
         Map<String, String> env = UserScannerSessionSettings.UserScannerSessionSettingsBuilder.build(settings);
         env.forEach((k,v) -> {
             commands.add(k);
-            commands.add(v);
+            if (!v.isEmpty()) commands.add(v);
         });
         startScan(commands);
         IntegrationFlow integrationFlow = integrationFlowFileScanIp(env.get("-out"));

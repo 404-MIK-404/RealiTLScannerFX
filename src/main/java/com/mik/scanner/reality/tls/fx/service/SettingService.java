@@ -91,16 +91,13 @@ public class SettingService {
            sessionService.setUrlAddress(newValue.trim());
         });
         port.addListener((observable, oldValue, newValue) -> {
-            Integer port = Integer.parseInt(newValue.trim());
-            sessionService.setPort(port);
+            sessionService.setPort(newValue.trim());
         });
         thread.addListener((observable, oldValue, newValue) -> {
-            Integer thread = Integer.parseInt(newValue.trim());
-            sessionService.setCountThread(thread);
+            sessionService.setCountThread(newValue.trim());
         });
         timeout.addListener((observable, oldValue, newValue) -> {
-            Integer timeout = Integer.parseInt(newValue.trim());
-            sessionService.setTimeout(timeout);
+            sessionService.setTimeout(newValue.trim());
         });
         verbose.addListener((observable, oldValue, newValue) -> {
             sessionService.setVerbose(newValue);

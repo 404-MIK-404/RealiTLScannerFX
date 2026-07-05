@@ -16,8 +16,8 @@ public class UserScanFilter {
     @NotBlank
     @Size(min = 2,max = 255)
     @Pattern(
-            regexp = "^(?=.*[A-Za-z0-9])[A-Za-z0-9.-]+$",
-            message = "Введите корректное доменное имя"
+            regexp = "^(\\*\\.)?[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+|\\.\\*)+$",
+            message = "Введите корректное доменное имя или маску"
     )
     private String domain;
 
