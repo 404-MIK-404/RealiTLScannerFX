@@ -40,7 +40,7 @@ jobs:
           mvn dependency:copy-dependencies -DoutputDirectory=target/jpackage-input
           cp target/RealiTLScannerFX-1.0-SNAPSHOT.jar target/jpackage-input/
 
-      # ---------------- СКАЧИВАНИЕ JAVAFX JMODS (Вместо SDK!) ----------------
+      # ---------------- СКАЧИВАНИЕ JAVAFX JMODS ----------------
       - name: Download JavaFX JMODS
         shell: bash
         run: |
@@ -65,7 +65,7 @@ jobs:
             --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar `
             --main-class com.mik.scanner.reality.tls.fx.MainLauncher `
             --module-path $JAVAFX `
-            --add-modules javafx.controls,javafx.fxml `
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported `
             --win-menu `
             --win-shortcut `
             --win-console `
@@ -83,7 +83,7 @@ jobs:
             --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
             --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
             --module-path javafx/javafx-jmods-17.0.2 \
-            --add-modules javafx.controls,javafx.fxml \
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported \
             --dest dist
 
       # ---------------- MACOS ----------------
@@ -98,7 +98,7 @@ jobs:
             --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
             --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
             --module-path javafx/javafx-jmods-17.0.2 \
-            --add-modules javafx.controls,javafx.fxml \
+            --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported \
             --dest dist
 
       # ---------------- UPLOAD ----------------
