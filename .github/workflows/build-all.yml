@@ -12,10 +12,12 @@ jobs:
         include:
           - os: windows-latest
             javafx_os: windows-x64
+
           - os: ubuntu-latest
             javafx_os: linux-x64
+
           - os: macos-latest
-            javafx_os: macos-x64
+            javafx_os: macos-aarch64
 
     runs-on: ${{ matrix.os }}
 
@@ -59,8 +61,11 @@ jobs:
 
           echo "Downloading JavaFX for $OS"
 
-          curl -L -o javafx.zip \
-          https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip
+          URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip"
+
+          echo "URL: $URL"
+
+          curl -L -f -o javafx.zip "$URL"
 
           unzip javafx.zip -d javafx
 
