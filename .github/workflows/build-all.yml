@@ -68,7 +68,6 @@ jobs:
             --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported `
             --win-menu `
             --win-shortcut `
-            --win-console `
             --dest dist
 
       # ---------------- LINUX ----------------
