@@ -44,13 +44,14 @@ jobs:
       - name: Build Windows EXE
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
+        run: | 
           jpackage `
             --type exe `
             --name RealiTLScannerFX `
             --input target `
             --main-jar $env:JAR_NAME `
             --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication `
+            --add-modules javafx.controls,javafx.fxml `
             --win-menu `
             --win-shortcut `
             --dest dist
