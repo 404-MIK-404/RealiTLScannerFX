@@ -17,7 +17,7 @@ jobs:
             javafx_os: linux-x64
 
           - os: macos-latest
-            javafx_os: macos-aarch64
+            javafx_os: osx-aarch64 # Исправлено: Gluon использует 'osx' вместо 'macos'
 
     runs-on: ${{ matrix.os }}
 
@@ -32,28 +32,34 @@ jobs:
           java-version: 17
           cache: maven
 
-      # ---------------- СБОРКА И ПОДГОТОВКА ДИРЕКТОРИИ ИНПУТА ----------------
+      # ---------------- СБОРКА И ПОДГОТОВКА ЗАВИСИМОСТЕЙ ----------------
       - name: Build JAR and Gather Dependencies
         shell: bash
         run: |
-          # 1. Компилируем основной проект
+          # 1. Компилируем основной проект (пропускаем тесты для ускорения сборки в CI)
           mvn clean package -DskipTests
           
-          # 2. Скачиваем все сторонние библиотеки (Spring, AtlantaFX и т.д.) в отдельную папку
+          # 2. Скачиваем все сторонние библиотеки (Spring, JFoenix, AtlantaFX и др.) в отдельную папку
           mvn dependency:copy-dependencies -DoutputDirectory=target/jpackage-input
           
-          # 3. Копируем наш основной JAR-файл в эту же папку к остальным библиотекам
+          # 3. Копируем наш скомпилированный JAR-файл приложения в эту же папку к зависимостям
           cp target/RealiTLScannerFX-1.0-SNAPSHOT.jar target/jpackage-input/
 
-      # ---------------- СКАЧИВАНИЕ SDK JAVAFX ----------------
+      # ---------------- СКАЧИВАНИЕ JAVAFX SDK ----------------
       - name: Download JavaFX SDK
         shell: bash
         run: |
           VERSION=21.0.2
           OS=${{ matrix.javafx_os }}
+
           echo "Downloading JavaFX for $OS"
+
           URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip"
+
+          echo "URL: $URL"
+
           curl -L -f -o javafx.zip "$URL"
+
           unzip javafx.zip -d javafx
 
       # ---------------- WINDOWS ----------------
@@ -62,6 +68,7 @@ jobs:
         shell: pwsh
         run: |
           $JAVAFX = "javafx/javafx-sdk-21.0.2/lib"
+
           jpackage `
             --type exe `
             --name RealiTLScannerFX `
