@@ -40,14 +40,14 @@ jobs:
           mvn dependency:copy-dependencies -DoutputDirectory=target/jpackage-input
           cp target/RealiTLScannerFX-1.0-SNAPSHOT.jar target/jpackage-input/
 
-      # ---------------- СКАЧИВАНИЕ JAVAFX SDK (Версия 17!) ----------------
-      - name: Download JavaFX SDK
+      # ---------------- СКАЧИВАНИЕ JAVAFX JMODS (Вместо SDK!) ----------------
+      - name: Download JavaFX JMODS
         shell: bash
         run: |
           VERSION=17.0.2
           OS=${{ matrix.javafx_os }}
-          echo "Downloading JavaFX for $OS"
-          URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip"
+          echo "Downloading JavaFX JMODS for $OS"
+          URL="https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-jmods.zip"
           curl -L -f -o javafx.zip "$URL"
           unzip javafx.zip -d javafx
 
@@ -56,7 +56,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $JAVAFX = "javafx/javafx-sdk-17.0.2/lib"
+          $JAVAFX = "javafx/javafx-jmods-17.0.2"
 
           jpackage `
             --type exe `
@@ -82,7 +82,7 @@ jobs:
             --input target/jpackage-input \
             --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
             --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
-            --module-path javafx/javafx-sdk-17.0.2/lib \
+            --module-path javafx/javafx-jmods-17.0.2 \
             --add-modules javafx.controls,javafx.fxml \
             --dest dist
 
@@ -97,7 +97,7 @@ jobs:
             --input target/jpackage-input \
             --main-jar RealiTLScannerFX-1.0-SNAPSHOT.jar \
             --main-class com.mik.scanner.reality.tls.fx.MainLauncher \
-            --module-path javafx/javafx-sdk-17.0.2/lib \
+            --module-path javafx/javafx-jmods-17.0.2 \
             --add-modules javafx.controls,javafx.fxml \
             --dest dist
 
