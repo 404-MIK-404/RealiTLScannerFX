@@ -11,11 +11,11 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
         include:
           - os: windows-latest
-            javafx_os: windows
+            javafx_os: windows-x64
           - os: ubuntu-latest
-            javafx_os: linux
+            javafx_os: linux-x64
           - os: macos-latest
-            javafx_os: mac-aarch64
+            javafx_os: macos-x64
 
     runs-on: ${{ matrix.os }}
 
@@ -56,6 +56,8 @@ jobs:
         run: |
           VERSION=21.0.2
           OS=${{ matrix.javafx_os }}
+
+          echo "Downloading JavaFX for $OS"
 
           curl -L -o javafx.zip \
           https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip
