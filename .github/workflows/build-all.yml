@@ -9,6 +9,16 @@ jobs:
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - os: windows-latest
+            javafx_os: windows
+            shell: pwsh
+          - os: ubuntu-latest
+            javafx_os: linux
+            shell: bash
+          - os: macos-latest
+            javafx_os: mac
+            shell: bash
 
     runs-on: ${{ matrix.os }}
 
@@ -26,6 +36,7 @@ jobs:
       - name: Build JAR
         run: mvn clean package
 
+      # ---------------- DETECT JAR ----------------
       - name: Detect JAR name (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -40,25 +51,41 @@ jobs:
           JAR=$(ls target/*.jar | grep -v original | head -n 1)
           echo "JAR_NAME=$(basename $JAR)" >> $GITHUB_ENV
 
-      # ---------------- WINDOWS ----------------
+      # ---------------- DOWNLOAD JAVAFX ----------------
+      - name: Download JavaFX SDK
+        shell: bash
+        run: |
+          VERSION=21.0.2
+          OS=${{ matrix.javafx_os }}
+
+          curl -L -o javafx.zip \
+          https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}-x64_bin-sdk.zip
+
+          unzip javafx.zip -d javafx
+
+      # ---------------- WINDOWS EXE ----------------
       - name: Build Windows EXE
         if: runner.os == 'Windows'
         shell: pwsh
-        run: | 
+        run: |
+          $JAVAFX = "javafx/javafx-sdk-21.0.2/lib"
+
           jpackage `
             --type exe `
             --name RealiTLScannerFX `
             --input target `
             --main-jar $env:JAR_NAME `
             --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication `
+            --module-path $JAVAFX `
             --add-modules javafx.controls,javafx.fxml `
             --win-menu `
             --win-shortcut `
             --dest dist
 
-      # ---------------- LINUX ----------------
+      # ---------------- LINUX DEB ----------------
       - name: Build Linux DEB
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           jpackage \
             --type deb \
@@ -66,11 +93,14 @@ jobs:
             --input target \
             --main-jar $JAR_NAME \
             --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --module-path javafx/javafx-sdk-21.0.2/lib \
+            --add-modules javafx.controls,javafx.fxml \
             --dest dist
 
-      # ---------------- MACOS ----------------
+      # ---------------- MAC DMG ----------------
       - name: Build macOS DMG
         if: runner.os == 'macOS'
+        shell: bash
         run: |
           jpackage \
             --type dmg \
@@ -78,8 +108,11 @@ jobs:
             --input target \
             --main-jar $JAR_NAME \
             --main-class com.mik.scanner.reality.tls.fx.RealiTLScannerApplication \
+            --module-path javafx/javafx-sdk-21.0.2/lib \
+            --add-modules javafx.controls,javafx.fxml \
             --dest dist
 
+      # ---------------- UPLOAD ----------------
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
