@@ -12,13 +12,10 @@ jobs:
         include:
           - os: windows-latest
             javafx_os: windows
-            shell: pwsh
           - os: ubuntu-latest
             javafx_os: linux
-            shell: bash
           - os: macos-latest
-            javafx_os: mac
-            shell: bash
+            javafx_os: mac-aarch64
 
     runs-on: ${{ matrix.os }}
 
@@ -41,7 +38,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $jar = Get-ChildItem target/*.jar | Where-Object { $_.Name -notlike "*original*" } | Select-Object -First 1
+          $jar = Get-ChildItem target/*.jar |
+            Where-Object { $_.Name -notlike "*original*" } |
+            Select-Object -First 1
           echo "JAR_NAME=$($jar.Name)" >> $env:GITHUB_ENV
 
       - name: Detect JAR name (Unix)
@@ -59,11 +58,11 @@ jobs:
           OS=${{ matrix.javafx_os }}
 
           curl -L -o javafx.zip \
-          https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}-x64_bin-sdk.zip
+          https://download2.gluonhq.com/openjfx/$VERSION/openjfx-${VERSION}_${OS}_bin-sdk.zip
 
           unzip javafx.zip -d javafx
 
-      # ---------------- WINDOWS EXE ----------------
+      # ---------------- WINDOWS ----------------
       - name: Build Windows EXE
         if: runner.os == 'Windows'
         shell: pwsh
@@ -82,7 +81,7 @@ jobs:
             --win-shortcut `
             --dest dist
 
-      # ---------------- LINUX DEB ----------------
+      # ---------------- LINUX ----------------
       - name: Build Linux DEB
         if: runner.os == 'Linux'
         shell: bash
@@ -97,7 +96,7 @@ jobs:
             --add-modules javafx.controls,javafx.fxml \
             --dest dist
 
-      # ---------------- MAC DMG ----------------
+      # ---------------- MACOS ----------------
       - name: Build macOS DMG
         if: runner.os == 'macOS'
         shell: bash
