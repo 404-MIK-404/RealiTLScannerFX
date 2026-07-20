@@ -1,6 +1,7 @@
 package com.mik.scanner.reality.tls.fx.viewmodel;
 
 
+import com.mik.scanner.reality.tls.fx.model.enums.SearchType;
 import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerModel;
 import com.mik.scanner.reality.tls.fx.service.CsvService;
 import com.mik.scanner.reality.tls.fx.service.FilterService;
@@ -46,10 +47,6 @@ public class HomeViewModel {
         return settingService.getIp();
     }
 
-    public StringProperty addressProperty() {
-        return settingService.getAddress();
-    }
-
     public BooleanProperty verboseModeProperty() {
         return settingService.getVerbose();
     }
@@ -60,6 +57,10 @@ public class HomeViewModel {
 
     public StringProperty portProperty() {
         return settingService.getPort();
+    }
+
+    public SimpleObjectProperty<SearchType> searchTypeProperty() {
+        return settingService.getSearchType();
     }
 
     public StringProperty countThreadProperty() {
@@ -76,6 +77,11 @@ public class HomeViewModel {
 
     public void addControlRegister(Class<?> clazz,String fieldName,Control control,boolean required) {
         validation.addControlRegister(clazz,fieldName,control, required);
+    }
+
+    public void addControlRegisterBySearchType(Class<?> clazz,String fieldName,Control control,boolean required) {
+        SimpleObjectProperty<SearchType> searchType = settingService.getSearchType();
+        validation.addControlRegister(clazz,fieldName,control, required, searchType);
     }
 
     public ReadOnlyBooleanProperty getInvalidPropertyValidate() {
@@ -97,7 +103,8 @@ public class HomeViewModel {
     public void scanIpAddress() throws IllegalAccessException, IOException, InterruptedException, TimeoutException {
         UserScannerSessionSettings userScannerSessionSettings = settingService.getSettingScanUser();
         String pathTool = settingService.getPathTool();
-        scannerService.scanIpAddress(pathTool,userScannerSessionSettings);
+        SearchType type = settingService.getSearchType().get();
+        scannerService.scanIpAddress(pathTool,userScannerSessionSettings,type);
     }
 
     public void fileExportToCsv(Path path, List<RealityScannerModel> items) {

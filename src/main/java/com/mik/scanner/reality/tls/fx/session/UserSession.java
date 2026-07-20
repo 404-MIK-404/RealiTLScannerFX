@@ -10,7 +10,7 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @EqualsAndHashCode
-@JsonIgnoreProperties()
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class UserSession {
 
     private String language = null;

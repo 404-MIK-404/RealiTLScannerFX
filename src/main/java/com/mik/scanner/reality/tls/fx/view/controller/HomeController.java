@@ -3,6 +3,7 @@ package com.mik.scanner.reality.tls.fx.view.controller;
 
 import com.jfoenix.controls.JFXToggleButton;
 import com.mik.scanner.reality.tls.fx.loader.SpringFxLoader;
+import com.mik.scanner.reality.tls.fx.model.enums.SearchType;
 import com.mik.scanner.reality.tls.fx.model.enums.View;
 import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerModel;
 import com.mik.scanner.reality.tls.fx.service.I18nService;
@@ -35,7 +36,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
-import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -53,9 +53,6 @@ public class HomeController implements Initializable {
 
     @FXML
     private CheckBox settingVerboseCheckBox;
-
-    @FXML
-    private CheckBox settingDefaultPortCheckBox;
 
     @FXML
     private TextField scannerAddressTextField;
@@ -77,12 +74,6 @@ public class HomeController implements Initializable {
 
     @FXML
     private TextField countThreadTextField;
-
-    /*
-    @FXML
-    private TextField scannerUrlTextField;
-
-     */
 
     @FXML
     private ToolBar toolbarMenu;
@@ -107,6 +98,9 @@ public class HomeController implements Initializable {
 
     @FXML
     private HBox toolbarHBox;
+
+    @FXML
+    private MenuButton searchTypeButton;
 
     private final SpringFxLoader loader;
 
@@ -166,7 +160,7 @@ public class HomeController implements Initializable {
     @FXML
     protected void onClickScanButton() {
 
-        Task<Void> scanTask = new Task<Void>() {
+        Task<Void> scanTask = new Task<>() {
             @Override
             protected Void call() throws Exception {
                 homeViewModel.scanIpAddress();
@@ -241,6 +235,35 @@ public class HomeController implements Initializable {
     }
 
     @FXML
+    protected void onChangeSearchByIp() {
+        SearchType searchType = homeViewModel.searchTypeProperty().getValue();
+        if (searchType == SearchType.IP) return;
+        homeViewModel.searchTypeProperty().set(SearchType.IP);
+        homeViewModel.ipAddressProperty().set("");
+        scannerAddressTextField.setTextFormatter(
+                TextFormatterUtils.scannerAddressTextFormatter()
+        );
+    }
+
+    @FXML
+    protected void onChangeSearchByDomain() {
+        SearchType searchType = homeViewModel.searchTypeProperty().getValue();
+        if (searchType == SearchType.DOMAIN) return;
+        homeViewModel.searchTypeProperty().set(SearchType.DOMAIN);
+        homeViewModel.ipAddressProperty().set("");
+        scannerAddressTextField.setTextFormatter(null);
+    }
+
+    @FXML
+    protected void onChangeSearchByUrl() {
+        SearchType searchType = homeViewModel.searchTypeProperty().getValue();
+        if (searchType == SearchType.URL) return;
+        homeViewModel.searchTypeProperty().set(SearchType.URL);
+        homeViewModel.ipAddressProperty().set("");
+        scannerAddressTextField.setTextFormatter(null);
+    }
+
+    @FXML
     protected void onClickCopyFromCell(KeyEvent keyEvent) {
         if (!(keyEvent.isControlDown() && keyEvent.getCode() == KeyCode.C)) return;
         TablePosition pos = tableViewScanner.getFocusModel().getFocusedCell();
@@ -267,16 +290,20 @@ public class HomeController implements Initializable {
             boolean isValidValue = this.homeViewModel.filterValue(newValue);
             if (isValidValue) tableViewScanner.getItems().add(newValue);
         });
+        homeViewModel.searchTypeProperty().addListener((observable, oldValue, newValue) -> {
+            searchTypeButton.setText("Search by " + newValue);
+            if (newValue == SearchType.IP) {
+                scannerAddressTextField.setTextFormatter(
+                        TextFormatterUtils.scannerAddressTextFormatter()
+                );
+            } else {
+                scannerAddressTextField.setTextFormatter(null);
+            }
+        });
 
-        bindWidthToLabel(
-                portLabel,portTextField
-        );
-        bindWidthToLabel(
-                timeoutLabel,timeoutTextField
-        );
-        bindWidthToLabel(
-                countThreadLabel,countThreadTextField
-        );
+        bindWidthToLabel(portLabel,portTextField);
+        bindWidthToLabel(timeoutLabel,timeoutTextField);
+        bindWidthToLabel(countThreadLabel,countThreadTextField);
         onValidationForm();
         initValueFromSession();
         onEventOnChangeCheckBox();
@@ -284,38 +311,13 @@ public class HomeController implements Initializable {
 
 
     private void onEventOnChangeCheckBox() {
-        /*
-        this.settingDefaultPortCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
-            this.portTextField.setDisable(!newValue);
-            if (!newValue) this.portTextField.setText("443");
-            homeViewModel.revalidateForm();
-        });
-
-         */
-        /*
-        scannerUrlTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (oldValue.equalsIgnoreCase(newValue)) return;
-            scannerUrlTextField.setText(newValue);
-            homeViewModel.revalidateForm();
-        });
-
-         */
-
         homeViewModel.getInvalidPropertyValidate().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) scanButton.setDisable(newValue);
         });
-
         onTextFormatter();
-
         scannerAddressTextField.textProperty().bindBidirectional(
                 homeViewModel.ipAddressProperty()
         );
-        /*
-        scannerUrlTextField.textProperty().bindBidirectional(
-                homeViewModel.addressProperty()
-        );
-
-         */
         portTextField.textProperty().bindBidirectional(
                 homeViewModel.portProperty()
         );
@@ -328,12 +330,9 @@ public class HomeController implements Initializable {
         outputDirectoryPathTextField.textProperty().bindBidirectional(
                 homeViewModel.pathDirectoryOut()
         );
-        /*
         settingVerboseCheckBox.selectedProperty().bindBidirectional(
                 homeViewModel.verboseModeProperty()
         );
-
-         */
         themeToggleButton.selectedProperty().bindBidirectional(
                 homeViewModel.darkModeProperty()
         );
@@ -341,7 +340,7 @@ public class HomeController implements Initializable {
 
     private void onValidationForm() {
         homeViewModel.setErrorDecoration(false);
-        homeViewModel.addControlRegister(UserScannerSessionSettings.class,
+        homeViewModel.addControlRegisterBySearchType(UserScannerSessionSettings.class,
                 "IP", scannerAddressTextField,false);
         homeViewModel.addControlRegister(UserScannerSessionSettings.class,
                 "port", portTextField, false);
@@ -360,9 +359,6 @@ public class HomeController implements Initializable {
         );
         portTextField.setTextFormatter(
                 TextFormatterUtils.integerRangeFormatter(443, 1, 9999)
-        );
-        scannerAddressTextField.setTextFormatter(
-                TextFormatterUtils.scannerAddressTextFormatter()
         );
     }
 
@@ -386,6 +382,7 @@ public class HomeController implements Initializable {
 
     private void initValueFromSession() {
         themeToggleButton.setSelected(homeViewModel.darkModeProperty().getValue());
+        searchTypeButton.setText("Search by " + homeViewModel.searchTypeProperty().getValue());
     }
 
 }

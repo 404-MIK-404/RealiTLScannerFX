@@ -57,3 +57,8 @@
     rgba(0,0,0,0.15),
     25, 0, 0, 6);
 }
+
+.table-view {
+    -fx-background-color: -color-bg-default;
+    -fx-control-inner-background: -color-cell-border;
+}
