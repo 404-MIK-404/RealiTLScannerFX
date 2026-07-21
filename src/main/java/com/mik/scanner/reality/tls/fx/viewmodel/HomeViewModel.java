@@ -71,6 +71,10 @@ public class HomeViewModel {
         return settingService.getTimeout();
     }
 
+    public StringProperty pathToolProperty() {
+        return settingService.getPath();
+    }
+
     public void setErrorDecoration(boolean enabled) {
         validation.setErrorDecoration(enabled);
     }

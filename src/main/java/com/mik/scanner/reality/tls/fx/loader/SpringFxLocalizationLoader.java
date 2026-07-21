@@ -37,7 +37,6 @@ public class SpringFxLocalizationLoader {
     @PostConstruct
     public void init() {
         settingService.getLanguage().addListener((observable, oldValue, newValue) -> {
-            if (oldValue.equals(newValue)) return;
             Locale language = Objects.isNull(newValue) ? null : new Locale(newValue);
             setLocale(language);
         });

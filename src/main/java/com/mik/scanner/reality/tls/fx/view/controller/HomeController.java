@@ -9,12 +9,12 @@ import com.mik.scanner.reality.tls.fx.model.internal.RealityScannerModel;
 import com.mik.scanner.reality.tls.fx.service.I18nService;
 import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import com.mik.scanner.reality.tls.fx.util.AlterUtils;
-import com.mik.scanner.reality.tls.fx.util.DirectoryChooserUtils;
 import com.mik.scanner.reality.tls.fx.util.FileChooserUtils;
 import com.mik.scanner.reality.tls.fx.util.TextFormatterUtils;
 import com.mik.scanner.reality.tls.fx.viewmodel.HomeViewModel;
 import javafx.application.HostServices;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -36,6 +36,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.net.URL;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -50,6 +51,9 @@ public class HomeController implements Initializable {
 
     @FXML
     private TableView<RealityScannerModel> tableViewScanner;
+
+    @FXML
+    private Label labelNotFindTool;
 
     @FXML
     private CheckBox settingVerboseCheckBox;
@@ -290,16 +294,6 @@ public class HomeController implements Initializable {
             boolean isValidValue = this.homeViewModel.filterValue(newValue);
             if (isValidValue) tableViewScanner.getItems().add(newValue);
         });
-        homeViewModel.searchTypeProperty().addListener((observable, oldValue, newValue) -> {
-            searchTypeButton.setText("Search by " + newValue);
-            if (newValue == SearchType.IP) {
-                scannerAddressTextField.setTextFormatter(
-                        TextFormatterUtils.scannerAddressTextFormatter()
-                );
-            } else {
-                scannerAddressTextField.setTextFormatter(null);
-            }
-        });
 
         bindWidthToLabel(portLabel,portTextField);
         bindWidthToLabel(timeoutLabel,timeoutTextField);
@@ -312,8 +306,27 @@ public class HomeController implements Initializable {
 
     private void onEventOnChangeCheckBox() {
         homeViewModel.getInvalidPropertyValidate().addListener((observable, oldValue, newValue) -> {
+            String pathTool = homeViewModel.pathToolProperty().getValue();
             if (newValue != null) scanButton.setDisable(newValue);
+            if (Objects.isNull(pathTool) || pathTool.isEmpty()) scanButton.setDisable(true);
         });
+        homeViewModel.pathToolProperty().addListener((observable, oldValue, newValue) -> {
+            updateLabelToolIsNotFound(newValue);
+        });
+        homeViewModel.searchTypeProperty().addListener((observable, oldValue, newValue) -> {
+            updateSearchType(newValue);
+        });
+        searchTypeButton.textProperty().bind(
+                Bindings.createStringBinding(
+                        () -> i18nService.get(
+                                "home.menu-button.search",
+                                homeViewModel.searchTypeProperty().get().name()
+                        ),
+                        i18nService.getObjectPropertyResourceBundle(),
+                        homeViewModel.searchTypeProperty()
+                )
+        );
+
         onTextFormatter();
         scannerAddressTextField.textProperty().bindBidirectional(
                 homeViewModel.ipAddressProperty()
@@ -382,7 +395,26 @@ public class HomeController implements Initializable {
 
     private void initValueFromSession() {
         themeToggleButton.setSelected(homeViewModel.darkModeProperty().getValue());
-        searchTypeButton.setText("Search by " + homeViewModel.searchTypeProperty().getValue());
+        updateSearchType(homeViewModel.searchTypeProperty().getValue());
+        updateLabelToolIsNotFound(homeViewModel.pathToolProperty().getValue());
+    }
+
+    private void updateLabelToolIsNotFound(String pathTool) {
+        labelNotFindTool.setVisible(false);
+        if (Objects.isNull(pathTool) || pathTool.isEmpty()) {
+            labelNotFindTool.setVisible(true);
+        }
+    }
+
+    private void updateSearchType(SearchType type) {
+        if (type == null) return;
+        if (type == SearchType.IP) {
+            scannerAddressTextField.setTextFormatter(
+                    TextFormatterUtils.scannerAddressTextFormatter()
+            );
+        } else {
+            scannerAddressTextField.setTextFormatter(null);
+        }
     }
 
 }

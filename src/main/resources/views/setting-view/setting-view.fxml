@@ -28,7 +28,7 @@
                 <Slider fx:id="sliderTextSize" majorTickUnit="1" minorTickCount="0" showTickLabels="true" showTickMarks="true" snapToTicks="true" />
                 <VBox spacing="5.0">
                     <children>
-                        <Label text="%settings.label.locres.path" userData="settings.label.locres.path" />
+                        <Label text="%settings.label.scanner.path" userData="settings.label.scanner.path" />
                         <HBox maxWidth="1.7976931348623157E308">
                             <children>
 

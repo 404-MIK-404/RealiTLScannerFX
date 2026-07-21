@@ -20,6 +20,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 <StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mik.scanner.reality.tls.fx.view.controller.HomeController">
     <VBox prefHeight="700.0" prefWidth="1200.0">
         <HBox>
@@ -30,15 +31,15 @@
                             <padding>
                                 <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
-                            <!--<graphic>
+                            <graphic>
                                 <FontIcon iconLiteral="fas-sign-out-alt" scaleX="0.9" scaleY="0.9"/>
-                            </graphic> -->
+                            </graphic>
                         </Button>
 
                         <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewSettings" text="%home.menubar.item.setting" userData="home.menubar.item.setting">
-                            <!--<graphic>
+                            <graphic>
                                 <FontIcon iconLiteral="fas-cog" scaleX="0.9" scaleY="0.9"/>
-                            </graphic> -->
+                            </graphic>
                             <padding>
                                 <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
@@ -48,19 +49,19 @@
                             <padding>
                                 <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
-                            <!--<graphic>
+                            <graphic>
                                 <FontIcon iconLiteral="fas-filter" scaleX="0.9" scaleY="0.9"/>
-                            </graphic> -->
+                            </graphic>
                         </Button>
 
                         <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickActionGitHubMyRepositoryGUI" text="%home.button.github" userData="home.button.github">
                             <padding>
                                 <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
-                            <!-- <graphic>
+                            <graphic>
                                 <FontIcon iconLiteral="fab-github" scaleX="0.9" scaleY="0.9">
                                 </FontIcon>
-                            </graphic> -->
+                            </graphic>
                         </Button>
                         <Region HBox.hgrow="ALWAYS" />
                         <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false" stylesheets="@../../styles/style.css" text="%button-toggle.text" userData="button-toggle.text">
@@ -88,9 +89,9 @@
                                                 <Label text="%home.label.address" userData="home.label.address" />
                                     <HBox prefHeight="100.0" prefWidth="200.0">
                                        <children>
-                                           <TextField fx:id="scannerAddressTextField" promptText="xxx.xxx.xxx.xxx" HBox.hgrow="ALWAYS">
+                                           <TextField fx:id="scannerAddressTextField" promptText="192.168.1.1, example.com, https://example.com" HBox.hgrow="ALWAYS">
                                            </TextField>
-                                           <MenuButton fx:id="searchTypeButton" text="Search by ...">
+                                           <MenuButton fx:id="searchTypeButton">
                                                <items>
                                                    <MenuItem onAction="#onChangeSearchByIp" text="IP" />
                                                    <MenuItem onAction="#onChangeSearchByDomain" text="Domain" />
@@ -124,16 +125,6 @@
                                 </HBox>
                                 <VBox spacing="10.0">
                                     <children>
-                                        <!--<HBox spacing="20.0">
-                                            <children>
-                                                <VBox HBox.hgrow="ALWAYS">
-                                                    <children>
-                                                        <Label text="%home.label.search-by-url" userData="home.label.search-by-url" />
-                                                        <TextField fx:id="scannerUrlTextField" />
-                                                    </children>
-                                                </VBox>
-                                            </children>
-                                        </HBox> -->
                                         <VBox prefHeight="200.0" prefWidth="100.0">
                                             <children>
                                                 <Label text="%home.label.output-file" userData="home.label.output-file" />
@@ -166,28 +157,28 @@
 
                         <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
                             <Button fx:id="scanButton" onAction="#onClickScanButton" text="%home.button.start-scanner" userData="home.button.start-scanner">
-                                <!--<graphic>
+                                <graphic>
                                     <FontIcon iconLiteral="fas-play" scaleX="0.9" scaleY="0.9"/>
-                                </graphic> -->
+                                </graphic>
                             </Button>
                             <Button fx:id="stopScanButton" disable="true" onAction="#onClickStopScanButton" text="%home.button.stop-scan" userData="home.button.stop-scan">
-                                <!--<graphic>
+                                <graphic>
                                     <FontIcon iconLiteral="fas-stop" scaleX="0.9" scaleY="0.9"/>
-                                </graphic> -->
+                                </graphic>
                             </Button>
                             <HBox fx:id="toolbarHBox" spacing="10.0" HBox.hgrow="ALWAYS">
                                 <children>
                                     <HBox alignment="CENTER_LEFT" maxHeight="1.7976931348623157E308" spacing="10.0" HBox.hgrow="ALWAYS">
                                         <children>
                                             <Button mnemonicParsing="false" onAction="#onClickViewFilters" text="%home.button.filter-view" userData="home.button.filter-view">
-                                                <!-- <graphic>
+                                                <graphic>
                                                     <FontIcon iconLiteral="fas-filter" scaleX="0.9" scaleY="0.9"/>
-                                                </graphic> -->
+                                                </graphic>
                                             </Button>
                                             <Button fx:id="exportToCsvButton" mnemonicParsing="false" onAction="#onClickExportToCsvButton" text="%home.button.export-csv" userData="home.button.export-csv">
-                                                <!-- <graphic>
+                                                <graphic>
                                                     <FontIcon iconLiteral="fas-file-csv" scaleX="0.9" scaleY="0.9"/>
-                                                </graphic> -->
+                                                </graphic>
                                             </Button>
                                         </children>
                                     </HBox>
@@ -231,7 +222,7 @@
                             </font>
                         </Hyperlink>
                   <Region HBox.hgrow="ALWAYS" />
-                  <Label styleClass="label-error" underline="true" maxHeight="1.7976931348623157E308" text="Text !" HBox.hgrow="ALWAYS" />
+                  <Label fx:id="labelNotFindTool" styleClass="label-error" underline="true" maxHeight="1.7976931348623157E308" text="%home.label.not-find-tool" userData="home.label.not-find-tool" HBox.hgrow="ALWAYS" />
                     </children>
                     <VBox.margin>
                         <Insets left="10.0" right="10.0" top="10.0" />
