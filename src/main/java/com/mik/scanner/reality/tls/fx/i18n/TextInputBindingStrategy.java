@@ -17,8 +17,6 @@ public class TextInputBindingStrategy implements BindingStrategyI18n {
     public void bind(Node node, SpringFxLocalizationLoader localizationLoader, String key) {
         TextInputControl textInputControl = (TextInputControl) node;
         textInputControl.promptTextProperty().bind(createStringBinding(localizationLoader, key));
-        //StringBinding binding = createStringBinding(localizationLoader,key);
-        //textInputControl.promptTextProperty().bind(binding);
     }
 
     @Override

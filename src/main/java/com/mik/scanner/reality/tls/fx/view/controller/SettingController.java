@@ -62,7 +62,7 @@ public class SettingController implements Initializable {
     protected void onClickFindFileTool() {
         Stage stage = (Stage) themeToggleButton.getScene().getWindow();
         FileChooserUtils.buildFileChooser(stage,
-                "TESTING !",
+                i18nService.get("settings.filechooser.tool.title"),
                 FileChooserUtils.EXE_FILTER
         ).ifPresent(path -> {
             try {

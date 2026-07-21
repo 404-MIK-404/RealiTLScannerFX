@@ -8,6 +8,8 @@
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -19,62 +21,55 @@
 <?import javafx.scene.text.Font?>
 
 <?import org.kordamp.ikonli.javafx.FontIcon?>
-<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.mik.scanner.reality.tls.fx.view.controller.HomeController">
+<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mik.scanner.reality.tls.fx.view.controller.HomeController">
     <VBox prefHeight="700.0" prefWidth="1200.0">
         <HBox>
             <children>
                 <ToolBar fx:id="toolbarMenu" HBox.hgrow="ALWAYS">
                     <items>
-                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickCloseApplication"
-                                text="%home.button.close-application" userData="home.button.close-application">
+                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickCloseApplication" text="%home.button.close-application" userData="home.button.close-application">
                             <padding>
-                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0"/>
+                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
                             <graphic>
                                 <FontIcon iconLiteral="fas-sign-out-alt" scaleX="0.9" scaleY="0.9"/>
                             </graphic>
                         </Button>
 
-                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewSettings"
-                                text="%home.menubar.item.setting" userData="home.menubar.item.setting">
+                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewSettings" text="%home.menubar.item.setting" userData="home.menubar.item.setting">
                             <graphic>
                                 <FontIcon iconLiteral="fas-cog" scaleX="0.9" scaleY="0.9"/>
                             </graphic>
                             <padding>
-                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0"/>
+                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
                         </Button>
 
-                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewFilters"
-                                text="%home.button.filter-view" userData="home.button.filter-view">
+                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickViewFilters" text="%home.button.filter-view" userData="home.button.filter-view">
                             <padding>
-                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0"/>
+                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
                             <graphic>
                                 <FontIcon iconLiteral="fas-filter" scaleX="0.9" scaleY="0.9"/>
                             </graphic>
                         </Button>
 
-                        <Button contentDisplay="RIGHT" mnemonicParsing="false" text="%home.button.github"
-                                userData="home.button.github" onAction="#onClickActionGitHubMyRepositoryGUI">
+                        <Button contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onClickActionGitHubMyRepositoryGUI" text="%home.button.github" userData="home.button.github">
                             <padding>
-                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0"/>
+                                <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
                             </padding>
                             <graphic>
                                 <FontIcon iconLiteral="fab-github" scaleX="0.9" scaleY="0.9">
                                 </FontIcon>
                             </graphic>
                         </Button>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false"
-                                         stylesheets="@../../styles/style.css" text="%button-toggle.text"
-                                         userData="button-toggle.text">
+                        <Region HBox.hgrow="ALWAYS" />
+                        <JFXToggleButton fx:id="themeToggleButton" focusTraversable="false" stylesheets="@../../styles/style.css" text="%button-toggle.text" userData="button-toggle.text">
                             <styleClass>
-                                <String fx:value="menu-toggle-like-menubar"/>
+                                <String fx:value="menu-toggle-like-menubar" />
                             </styleClass>
                             <padding>
-                                <Insets left="10.0" right="10.0"/>
+                                <Insets left="10.0" right="10.0" />
                             </padding>
                         </JFXToggleButton>
                     </items>
@@ -85,70 +80,59 @@
             <children>
                 <HBox prefHeight="100.0" prefWidth="200.0" spacing="20.0">
                     <children>
-                        <VBox fx:id="enterPanelVBox" maxWidth="Infinity" prefHeight="200.0" prefWidth="100.0"
-                              spacing="10.0" HBox.hgrow="ALWAYS">
+                        <VBox fx:id="enterPanelVBox" maxWidth="Infinity" prefHeight="200.0" prefWidth="100.0" spacing="10.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <HBox alignment="CENTER_LEFT" spacing="20.0">
                                     <children>
                                         <VBox HBox.hgrow="ALWAYS">
                                             <children>
-                                                <Label text="%home.label.address" userData="home.label.address"/>
-                                                <TextField fx:id="scannerAddressTextField" promptText="xxx.xxx.xxx.xxx"
-                                                           VBox.vgrow="ALWAYS">
-                                                </TextField>
+                                                <Label text="%home.label.address" userData="home.label.address" />
+                                    <HBox prefHeight="100.0" prefWidth="200.0">
+                                       <children>
+                                           <TextField fx:id="scannerAddressTextField" promptText="192.168.1.1, example.com, https://example.com" HBox.hgrow="ALWAYS">
+                                           </TextField>
+                                           <MenuButton fx:id="searchTypeButton">
+                                               <items>
+                                                   <MenuItem onAction="#onChangeSearchByIp" text="IP" />
+                                                   <MenuItem onAction="#onChangeSearchByDomain" text="Domain" />
+                                                   <MenuItem onAction="#onChangeSearchByUrl" text="URL" />
+                                               </items>
+                                           </MenuButton>
+                                       </children>
+                                    </HBox>
                                             </children>
                                         </VBox>
                                         <VBox fx:id="portVBox">
                                             <children>
-                                                <Label fx:id="portLabel" text="%home.label.port"
-                                                       userData="home.label.port"/>
-                                                <TextField fx:id="portTextField" promptText="443"
-                                                           text="443">
+                                                <Label fx:id="portLabel" text="%home.label.port" userData="home.label.port" />
+                                                <TextField fx:id="portTextField" promptText="443" text="443">
                                                 </TextField>
                                             </children>
                                         </VBox>
                                         <VBox fx:id="timeoutVBox">
                                             <children>
-                                                <Label fx:id="timeoutLabel" text="%home.label.timeout"
-                                                       userData="home.label.timeout"/>
-                                                <TextField fx:id="timeoutTextField"/>
+                                                <Label fx:id="timeoutLabel" text="%home.label.timeout" userData="home.label.timeout" />
+                                                <TextField fx:id="timeoutTextField" />
                                             </children>
                                         </VBox>
                                         <VBox fx:id="countThreadVBox">
                                             <children>
-                                                <Label fx:id="countThreadLabel" text="%home.label.thread-count"
-                                                       textOverrun="CLIP" userData="home.label.thread-count"/>
-                                                <TextField fx:id="countThreadTextField" maxWidth="150.0"
-                                                           minWidth="120.0" VBox.vgrow="ALWAYS"/>
+                                                <Label fx:id="countThreadLabel" text="%home.label.thread-count" textOverrun="CLIP" userData="home.label.thread-count" />
+                                                <TextField fx:id="countThreadTextField" maxWidth="150.0" minWidth="120.0" VBox.vgrow="ALWAYS" />
                                             </children>
                                         </VBox>
                                     </children>
                                 </HBox>
                                 <VBox spacing="10.0">
                                     <children>
-                                        <!--<HBox spacing="20.0">
-                                            <children>
-                                                <VBox HBox.hgrow="ALWAYS">
-                                                    <children>
-                                                        <Label text="%home.label.search-by-url" userData="home.label.search-by-url" />
-                                                        <TextField fx:id="scannerUrlTextField" />
-                                                    </children>
-                                                </VBox>
-                                            </children>
-                                        </HBox> -->
                                         <VBox prefHeight="200.0" prefWidth="100.0">
                                             <children>
-                                                <Label text="%home.label.output-file"
-                                                       userData="home.label.output-file"/>
+                                                <Label text="%home.label.output-file" userData="home.label.output-file" />
                                                 <HBox prefHeight="100.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                                                     <children>
-                                                        <TextField fx:id="outputDirectoryPathTextField" disable="true"
-                                                                   editable="false" HBox.hgrow="ALWAYS">
+                                                        <TextField fx:id="outputDirectoryPathTextField" disable="true" editable="false" HBox.hgrow="ALWAYS">
                                                         </TextField>
-                                                        <Button fx:id="outputDirectoryButton" mnemonicParsing="false"
-                                                                onAction="#onClickPathDirectoryOutFile"
-                                                                text="%home.button.output-file"
-                                                                userData="home.button.output-file">
+                                                        <Button fx:id="outputDirectoryButton" mnemonicParsing="false" onAction="#onClickPathDirectoryOutFile" text="%home.button.output-file" userData="home.button.output-file">
                                                         </Button>
                                                     </children>
                                                 </HBox>
@@ -162,7 +146,7 @@
                 </HBox>
             </children>
             <padding>
-                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
             </padding>
         </VBox>
         <VBox prefHeight="200.0" prefWidth="100.0" VBox.vgrow="ALWAYS">
@@ -172,99 +156,89 @@
                     <items>
 
                         <HBox alignment="CENTER_LEFT" spacing="10" HBox.hgrow="ALWAYS">
-                            <Button fx:id="scanButton" onAction="#onClickScanButton" text="%home.button.start-scanner"
-                                    userData="home.button.start-scanner">
+                            <Button fx:id="scanButton" onAction="#onClickScanButton" text="%home.button.start-scanner" userData="home.button.start-scanner">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-play" scaleX="0.9" scaleY="0.9"/>
                                 </graphic>
                             </Button>
-                            <Button fx:id="stopScanButton" disable="true" onAction="#onClickStopScanButton"
-                                    text="%home.button.stop-scan" userData="home.button.stop-scan">
+                            <Button fx:id="stopScanButton" disable="true" onAction="#onClickStopScanButton" text="%home.button.stop-scan" userData="home.button.stop-scan">
                                 <graphic>
                                     <FontIcon iconLiteral="fas-stop" scaleX="0.9" scaleY="0.9"/>
                                 </graphic>
                             </Button>
                             <HBox fx:id="toolbarHBox" spacing="10.0" HBox.hgrow="ALWAYS">
                                 <children>
-                                    <HBox alignment="CENTER_LEFT" maxHeight="1.7976931348623157E308" spacing="10.0"
-                                          HBox.hgrow="ALWAYS">
+                                    <HBox alignment="CENTER_LEFT" maxHeight="1.7976931348623157E308" spacing="10.0" HBox.hgrow="ALWAYS">
                                         <children>
-                                            <Button mnemonicParsing="false" onAction="#onClickViewFilters"
-                                                    text="%home.button.filter-view" userData="home.button.filter-view">
+                                            <Button mnemonicParsing="false" onAction="#onClickViewFilters" text="%home.button.filter-view" userData="home.button.filter-view">
                                                 <graphic>
                                                     <FontIcon iconLiteral="fas-filter" scaleX="0.9" scaleY="0.9"/>
                                                 </graphic>
                                             </Button>
-                                            <Button fx:id="exportToCsvButton" mnemonicParsing="false"
-                                                    onAction="#onClickExportToCsvButton" text="%home.button.export-csv"
-                                                    userData="home.button.export-csv">
+                                            <Button fx:id="exportToCsvButton" mnemonicParsing="false" onAction="#onClickExportToCsvButton" text="%home.button.export-csv" userData="home.button.export-csv">
                                                 <graphic>
                                                     <FontIcon iconLiteral="fas-file-csv" scaleX="0.9" scaleY="0.9"/>
                                                 </graphic>
                                             </Button>
                                         </children>
                                     </HBox>
-                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Region HBox.hgrow="ALWAYS" />
                                     <HBox alignment="CENTER_RIGHT" spacing="20.0" HBox.hgrow="ALWAYS">
                                         <children>
-                                            <CheckBox fx:id="settingVerboseCheckBox" text="%home.checkbox.verbose"
-                                                      userData="home.checkbox.verbose" style="-fx-alignment: center;" alignment="CENTER" HBox.hgrow="ALWAYS">
+                                            <CheckBox fx:id="settingVerboseCheckBox" alignment="CENTER" style="-fx-alignment: center;" text="%home.checkbox.verbose" userData="home.checkbox.verbose" HBox.hgrow="ALWAYS">
                                             </CheckBox>
-                                            <Button mnemonicParsing="false" onAction="#onClickActionResetPort" text="%home.button.reset-port"
-                                                    userData="home.button.reset-port" HBox.hgrow="ALWAYS">
+                                            <Button mnemonicParsing="false" onAction="#onClickActionResetPort" text="%home.button.reset-port" userData="home.button.reset-port" HBox.hgrow="ALWAYS">
                                             </Button>
                                         </children>
                                         <padding>
-                                            <Insets right="10.0"/>
+                                            <Insets right="10.0" />
                                         </padding>
                                     </HBox>
                                 </children>
                                 <HBox.margin>
-                                    <Insets/>
+                                    <Insets />
                                 </HBox.margin>
                             </HBox>
                         </HBox>
                     </items>
                 </ToolBar>
-                <TableView fx:id="tableViewScanner" onKeyPressed="#onClickCopyFromCell" prefHeight="200.0"
-                           prefWidth="200.0" VBox.vgrow="ALWAYS">
+                <TableView fx:id="tableViewScanner" onKeyPressed="#onClickCopyFromCell" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="ip" prefWidth="75.0" text="IP"/>
-                        <TableColumn fx:id="origin" prefWidth="75.0" text="ORIGIN"/>
-                        <TableColumn fx:id="certDomain" prefWidth="75.0" text="CERT_DOMAIN"/>
-                        <TableColumn fx:id="certIssuer" prefWidth="75.0" text="CERT_ISSUER"/>
-                        <TableColumn fx:id="geoCode" prefWidth="75.0" text="GEO_CODE"/>
+                        <TableColumn fx:id="ip" prefWidth="75.0" text="IP" />
+                        <TableColumn fx:id="origin" prefWidth="75.0" text="ORIGIN" />
+                        <TableColumn fx:id="certDomain" prefWidth="75.0" text="CERT_DOMAIN" />
+                        <TableColumn fx:id="certIssuer" prefWidth="75.0" text="CERT_ISSUER" />
+                        <TableColumn fx:id="geoCode" prefWidth="75.0" text="GEO_CODE" />
                     </columns>
                     <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                     </columnResizePolicy>
                 </TableView>
                 <HBox>
                     <children>
-                        <Hyperlink fx:id="githubRepositoryLink" ellipsisString="https://github.com/XTLS/RealiTLScanner"
-                                   maxWidth="1.7976931348623157E308" onAction="#onClickActionGitHubRepositoryScanner"
-                                   text="%hyperlink.realitlscanner.github" underline="true"
-                                   userData="hyperlink.realitlscanner.github" HBox.hgrow="ALWAYS">
+                        <Hyperlink fx:id="githubRepositoryLink" ellipsisString="https://github.com/XTLS/RealiTLScanner" onAction="#onClickActionGitHubRepositoryScanner" text="%hyperlink.realitlscanner.github" underline="true" userData="hyperlink.realitlscanner.github" HBox.hgrow="ALWAYS">
                             <font>
-                                <Font size="14.0"/>
+                                <Font size="14.0" />
                             </font>
                         </Hyperlink>
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label fx:id="labelNotFindTool" styleClass="label-error" underline="true" maxHeight="1.7976931348623157E308" text="%home.label.not-find-tool" userData="home.label.not-find-tool" HBox.hgrow="ALWAYS" />
                     </children>
                     <VBox.margin>
-                        <Insets left="10.0" right="10.0" top="10.0"/>
+                        <Insets left="10.0" right="10.0" top="10.0" />
                     </VBox.margin>
                 </HBox>
             </children>
             <padding>
-                <Insets bottom="10.0"/>
+                <Insets bottom="10.0" />
             </padding>
             <VBox.margin>
-                <Insets/>
+                <Insets />
             </VBox.margin>
         </VBox>
     </VBox>
     <stylesheets>
-        <URL value="@home-view.css"/>
-        <URL value="@../../styles/style.css"/>
+        <URL value="@home-view.css" />
+        <URL value="@../../styles/style.css" />
     </stylesheets>
 </StackPane>

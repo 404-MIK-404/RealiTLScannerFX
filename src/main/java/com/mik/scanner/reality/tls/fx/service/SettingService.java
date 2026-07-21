@@ -2,6 +2,7 @@ package com.mik.scanner.reality.tls.fx.service;
 
 
 import com.mik.scanner.reality.tls.fx.aspect.annotation.LoggingAroundTracking;
+import com.mik.scanner.reality.tls.fx.model.enums.SearchType;
 import com.mik.scanner.reality.tls.fx.session.UserScanFilter;
 import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import com.mik.scanner.reality.tls.fx.session.UserSession;
@@ -53,10 +54,10 @@ public class SettingService {
     private final StringProperty pathDirectoryOut = new SimpleStringProperty();
 
     @Getter
-    private final StringProperty address = new SimpleStringProperty();
+    private final StringProperty ip = new SimpleStringProperty();
 
     @Getter
-    private final StringProperty ip = new SimpleStringProperty();
+    private final SimpleObjectProperty<SearchType> searchType = new SimpleObjectProperty<>();
 
     private final SessionService sessionService;
 
@@ -87,9 +88,6 @@ public class SettingService {
         pathDirectoryOut.addListener((observable, oldValue, newValue) -> {
            sessionService.setPathDirectoryOut(newValue);
         });
-        address.addListener((observable, oldValue, newValue) -> {
-           sessionService.setUrlAddress(newValue.trim());
-        });
         port.addListener((observable, oldValue, newValue) -> {
             sessionService.setPort(newValue.trim());
         });
@@ -102,7 +100,9 @@ public class SettingService {
         verbose.addListener((observable, oldValue, newValue) -> {
             sessionService.setVerbose(newValue);
         });
-
+        searchType.addListener((observable, oldValue, newValue) -> {
+            sessionService.setSearchType(newValue);
+        });
     }
 
     public List<UserScanFilter> getFilters() {
@@ -172,7 +172,7 @@ public class SettingService {
         thread.set(session.getSettings().getThread().toString());
         verbose.set(session.getSettings().isUseVerbose());
         pathDirectoryOut.set(session.getSettings().getPathDirectoryOut());
-        address.set(session.getSettings().getURL());
+        searchType.set(session.getSettings().getSearch_by());
 
     }
 

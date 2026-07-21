@@ -2,3 +2,12 @@
     -fx-border-color: red;
     -fx-border-width: 2px;
 }
+
+
+.split-menu-button-search-address {
+    -fx-background-color: transparent;
+}
+
+.label-error {
+    -fx-text-fill: #BF616A;
+}

@@ -1,6 +1,8 @@
 package com.mik.scanner.reality.tls.fx.loader;
 
 
+import atlantafx.base.theme.NordDark;
+import atlantafx.base.theme.NordLight;
 import com.mik.scanner.reality.tls.fx.model.enums.View;
 import com.mik.scanner.reality.tls.fx.register.SceneFxRegistry;
 import com.mik.scanner.reality.tls.fx.service.SettingService;
@@ -20,9 +22,9 @@ public class SpringFxStyleLoader {
 
     private static final String STYLES_FOLDER = "/styles/";
 
-    private static final String DEFAULT_THEME_CSS = STYLES_FOLDER + "nord-light.css";
+    private static final String DEFAULT_THEME_CSS = new NordLight().getUserAgentStylesheet();
 
-    private static final String DARK_THEME_CSS = STYLES_FOLDER + "nord-dark.css";
+    private static final String DARK_THEME_CSS = new NordDark().getUserAgentStylesheet();
 
     private final SettingService settingService;
 

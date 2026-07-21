@@ -1,6 +1,7 @@
 package com.mik.scanner.reality.tls.fx.service;
 
 
+import com.mik.scanner.reality.tls.fx.model.enums.SearchType;
 import com.mik.scanner.reality.tls.fx.session.UserScannerSessionSettings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -37,9 +38,9 @@ public class ScannerService {
     private long position = 0;
 
 
-    public void scanIpAddress(String pathTool,UserScannerSessionSettings settings) throws IllegalAccessException, IOException, InterruptedException, TimeoutException {
+    public void scanIpAddress(String pathTool, UserScannerSessionSettings settings, SearchType type) throws IllegalAccessException, IOException, InterruptedException, TimeoutException {
         List<String> commands = new ArrayList<>(Collections.singletonList(pathTool));
-        Map<String, String> env = UserScannerSessionSettings.UserScannerSessionSettingsBuilder.build(settings);
+        Map<String, String> env = UserScannerSessionSettings.UserScannerSessionSettingsBuilder.build(settings, type);
         env.forEach((k,v) -> {
             commands.add(k);
             if (!v.isEmpty()) commands.add(v);

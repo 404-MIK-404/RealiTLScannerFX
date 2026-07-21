@@ -1,6 +1,7 @@
 package com.mik.scanner.reality.tls.fx.service;
 
 
+import com.mik.scanner.reality.tls.fx.model.enums.SearchType;
 import com.mik.scanner.reality.tls.fx.session.UserScanFilter;
 import com.mik.scanner.reality.tls.fx.session.UserSession;
 import com.mik.scanner.reality.tls.fx.store.SessionStore;
@@ -58,16 +59,16 @@ public class SessionService {
         session.getSettings().setPort(port);
     }
 
+    public void setSearchType(SearchType type) {
+        session.getSettings().setSearch_by(type);
+    }
+
     public void setTimeout(String timeout) {
         session.getSettings().setTimeout(timeout);
     }
 
     public void setCountThread(String countThread) {
         session.getSettings().setThread(countThread);
-    }
-
-    public void setUrlAddress(String address) {
-        session.getSettings().setURL(address);
     }
 
     public void setPathDirectoryOut(String path) {
