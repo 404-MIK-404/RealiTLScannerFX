@@ -48,7 +48,6 @@ public class CsvService {
     private String headers;
 
     private final CsvSchema readSchemaRead = CsvSchema.emptySchema().withHeader();
-        //csvMapper.schemaFor(RealityScannerModel.class);
 
     private final CsvSchema csvSchemaWrite = csvMapper.schemaFor(RealityScannerModel.class).withHeader();
 
@@ -56,12 +55,11 @@ public class CsvService {
     public void init() {
         scannerService.getHeaders().addListener((observable, oldValue, newValue) -> {
             if (newValue.equals(oldValue)) return;
-            System.out.println(newValue);
             headers = newValue;
         });
         scannerService.getOutput().addListener((observable, oldValue, newValue) -> {
             if (newValue.equals(oldValue)) return;
-            RealityScannerModel value = null;
+            RealityScannerModel value;
             try {
                 String csv = headers + "\n" + newValue;
                 value = csvMapper.readerFor(RealityScannerModel.class)
