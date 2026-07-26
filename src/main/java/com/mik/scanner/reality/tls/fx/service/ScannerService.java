@@ -31,6 +31,9 @@ public class ScannerService {
     @Getter
     private final StringProperty output = new SimpleStringProperty();
 
+    @Getter
+    private final StringProperty headers = new SimpleStringProperty();
+
     private final IntegrationFlowContext flowContext;
 
     private IntegrationFlowContext.IntegrationFlowRegistration registration;
@@ -99,6 +102,9 @@ public class ScannerService {
             raf.seek(position);
             String line;
             while ((line = raf.readLine()) != null) {
+                if (position == 0) {
+                    headers.set(line);
+                }
                 if (position > 0) {
                     output.set(line);
                 }

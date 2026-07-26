@@ -67,7 +67,6 @@ jobs:
             --module-path $JAVAFX `
             --add-modules javafx.controls,javafx.fxml,java.naming,java.management,java.instrument,jdk.unsupported `
             --win-console `
-            --win-menu `
             --win-shortcut `
             --dest dist
 
